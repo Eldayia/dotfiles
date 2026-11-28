@@ -128,10 +128,11 @@ binds {
     Mod+WheelScrollRight { focus-column-right; }
     Mod+Shift+P { power-off-monitors; }
     Mod+Shift+E { quit; }
-    Mod+T hotkey-overlay-title="Open Terminal" { spawn "ghostty"; }
+    Mod+T hotkey-overlay-title="Open Terminal" { spawn "kitty"; }
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Mod+O repeat=false { toggle-overview; }
     Mod+Tab repeat=false { toggle-overview; }
     Mod+colon { show-hotkey-overlay; }
     Mod+Ctrl+P hotkey-overlay-title="Display Mode Menu" { spawn "dms" "ipc" "call" "niriDSA" "toggle"; }
+    Mod+Alt+V hotkey-overlay-title="Clipboard vers Hastebin" { spawn-sh "~/.local/bin/haste --clip"; }
 }

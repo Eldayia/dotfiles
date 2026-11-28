@@ -13,6 +13,12 @@ x-scheme-handler/discord=vesktop.desktop
 x-scheme-handler/codex=chatgpt.desktop
 application/pdf=org.pwmt.zathura-pdf-mupdf.desktop
 x-scheme-handler/jetbrains=jetbrainsd.desktop
+application/vnd.appimage=com.danklinux.dankSoftwareDepot.desktop;
+application/x-iso9660-appimage=com.danklinux.dankSoftwareDepot.desktop;
+x-scheme-handler/claude=com.anthropic.Claude.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+x-scheme-handler/encroissant=en-croissant-handler.desktop
+x-scheme-handler/roundpie=roundpie.desktop
 
 [Added Associations]
 x-scheme-handler/http=zen.desktop;
@@ -26,3 +32,5 @@ application/xhtml+xml=zen.desktop;
 application/x-extension-xhtml=zen.desktop;
 application/x-extension-xht=zen.desktop;
 application/pdf=org.pwmt.zathura-pdf-mupdf.desktop;
+application/vnd.appimage=com.danklinux.dankSoftwareDepot.desktop;
+application/x-iso9660-appimage=com.danklinux.dankSoftwareDepot.desktop;

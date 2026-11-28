@@ -13,5 +13,10 @@ input {
         natural-scroll
         dwt
     }
+    keyboard {
+        xkb {
+            layout "fr,us"
+            options "grp:alt_shift_toggle"
+        }
+    }
 }
-

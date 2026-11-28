@@ -231,7 +231,7 @@ return {
     opts = {
       size = 15,
       direction = "horizontal",
-      shell = vim.fn.executable("zsh") == 1 and "zsh" or vim.o.shell,
+      shell = vim.fn.executable("fish") == 1 and "fish" or vim.o.shell,
       start_in_insert = true,
       insert_mappings = true,
       terminal_mappings = true,

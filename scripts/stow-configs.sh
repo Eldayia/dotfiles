@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+shopt -s nullglob
 packages=()
 for directory in "$ROOT"/*/; do
-    [[ -d "$directory/.config" || -d "$directory/.local" || -f "$directory/.bashrc" || -f "$directory/.zshrc" ]] || continue
+    # Un paquet Stow est un dossier qui contient au moins une entrée cachée (.config, .local, .claude, .zshrc...).
+    dotentries=("$directory".[!.]*)
+    ((${#dotentries[@]})) || continue
     packages+=("$(basename "$directory")")
 done
 if ((${#packages[@]})); then

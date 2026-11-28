@@ -1,0 +1,15 @@
+bind up history-search-backward
+bind down history-search-forward
+bind ctrl-left backward-word
+bind ctrl-right forward-word
+bind home beginning-of-line
+bind end end-of-line
+bind delete delete-char
+bind ctrl-a beginning-of-line
+bind ctrl-e end-of-line
+bind ctrl-u backward-kill-line
+bind ctrl-k kill-line
+bind ctrl-w backward-kill-word
+bind ctrl-p up-line
+bind ctrl-n down-line
+bind ctrl-space accept-autosuggestion

@@ -1,5 +1,5 @@
 window-rule {
-    match app-id=r#"^com\.mitchellh\.ghostty\.dropdown$"#
+    match app-id=r#"^kitty\.dropdown$"#
 
     open-floating true
     default-floating-position x=0 y=0 relative-to="top"
@@ -8,11 +8,11 @@ window-rule {
 }
 
 binds {
-    Mod+twosuperior hotkey-overlay-title="Dropdown Terminal" { spawn "/home/eldayia/.config/niri/scripts/toggle-ghostty-dropdown"; }
-    Mod+Alt+T hotkey-overlay-title="Kitty (terminal de secours)" { spawn "kitty"; }
-    Mod+Shift+B hotkey-overlay-title="Btop" { spawn "ghostty" "-e" "btop"; }
-    Mod+Shift+Y hotkey-overlay-title="Yazi" { spawn "ghostty" "-e" "yazi"; }
-    Mod+Shift+Z hotkey-overlay-title="Zellij" { spawn "ghostty" "-e" "zellij" "attach" "--create" "principal"; }
-    Mod+Shift+D hotkey-overlay-title="Lazydocker" { spawn "ghostty" "-e" "lazydocker"; }
-    Mod+Shift+S hotkey-overlay-title="TermSCP" { spawn "ghostty" "-e" "termscp"; }
+    Mod+twosuperior hotkey-overlay-title="Dropdown Terminal" { spawn "/home/eldayia/.config/niri/scripts/toggle-kitty-dropdown"; }
+    Mod+Alt+T hotkey-overlay-title="Kitty" { spawn "kitty"; }
+    Mod+Shift+B hotkey-overlay-title="Btop" { spawn "kitty" "-e" "btop"; }
+    Mod+Shift+Y hotkey-overlay-title="Yazi" { spawn "kitty" "-e" "yazi"; }
+    Mod+Shift+Z hotkey-overlay-title="Zellij" { spawn "kitty" "-e" "zellij" "attach" "--create" "principal"; }
+    Mod+Shift+D hotkey-overlay-title="Lazydocker" { spawn "kitty" "-e" "lazydocker"; }
+    Mod+Shift+S hotkey-overlay-title="TermSCP" { spawn "kitty" "-e" "termscp"; }
 }

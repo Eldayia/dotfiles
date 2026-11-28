@@ -108,8 +108,8 @@ disabled = false
 style = "fg:teal"
 format = "[$symbol$loaded]($style) "
 symbol = "direnv "
-loaded = ""
-unloaded = "✗"
+loaded_msg = ""
+unloaded_msg = "✗"
 
 [python]
 symbol = " "

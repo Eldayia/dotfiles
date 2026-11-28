@@ -17,3 +17,21 @@ history_filter = [
     "^c$",
     "^exit$",
 ]
+auto_sync = true
+sync_frequency = "5m"
+
+[ai]
+enabled = true
+
+[daemon]
+enabled = true
+autostart = true
+
+[pty_proxy]
+enabled = true
+
+[output]
+enabled = true
+
+[ai.opening]
+send_last_command = true

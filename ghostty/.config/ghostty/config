@@ -41,7 +41,7 @@ unfocused-split-fill = #44464f
 gtk-titlebar = false
 
 # Shell integration
-shell-integration = zsh
+shell-integration = detect
 shell-integration-features = cursor,sudo,title,no-cursor
 keybind = shift+enter=text:\n
 

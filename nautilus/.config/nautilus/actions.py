@@ -34,7 +34,7 @@ def notify(message):
 
 
 def terminal(command, cwd=None):
-    args = ["ghostty", "--gtk-single-instance=false"]
+    args = ["kitty"]
     if cwd:
         args.append("--working-directory=" + cwd)
     subprocess.Popen([*args, "-e", *command], start_new_session=True)
@@ -47,7 +47,7 @@ def sha256(path):
 
 def dated_name(label, suffix):
     stamp = (
-        datetime.datetime.now(datetime.timezone.utc)
+        datetime.datetime.now(datetime.UTC)
         .astimezone()
         .strftime("%Y-%m-%d_%H-%M-%S-%f")
     )
@@ -112,7 +112,7 @@ def file_information(paths):
             f"Taille : {data.st_size:,} octets | Droits : {stat.filemode(data.st_mode)}"
         )
         print(
-            f"Modifié : {datetime.datetime.fromtimestamp(data.st_mtime, datetime.timezone.utc).astimezone().isoformat(' ', timespec='seconds')}",
+            f"Modifié : {datetime.datetime.fromtimestamp(data.st_mtime, datetime.UTC).astimezone().isoformat(' ', timespec='seconds')}",
             flush=True,
         )
         subprocess.run(["file", "--", str(p)], check=False)

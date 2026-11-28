@@ -1,0 +1,131 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // -------------------------------------------------------------------
+  //  Setup agentique de Camille - OpenCode V2
+  //  A placer dans ~/.config/opencode/opencode.jsonc
+  //  Les agents perso sont dans ~/.config/opencode/agents/*.md
+  // -------------------------------------------------------------------
+
+  // Modele par defaut : abonnement ChatGPT Plus/Pro
+  // (/connect -> OpenAI -> Sign in with ChatGPT)
+  "model": "openai/gpt-6.1-sol",
+
+  // Agent principal au lancement (Tab pour basculer vers build / plan / mentor42 / local)
+  "default_agent": "orchestrateur",
+
+  "update": "notify",
+
+  // -------------------------------------------------------------------
+  //  Providers
+  //  OpenAI (ChatGPT), GitHub Copilot, OpenCode Zen, Google et Anthropic
+  //  sont dans le catalogue : il suffit de faire /connect, rien a declarer.
+  //  On declare seulement les deux Ollama.
+  // -------------------------------------------------------------------
+  "providers": {
+
+    // Ollama local du laptop (Core Ultra 7 258V, 32 Go partages avec l iGPU Arc 140V)
+    "ollama-laptop": {
+      "name": "Ollama laptop",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "qwen3.5:9b": {
+          // Modele cree avec ollama/Modelfile.qwen-laptop (voir README)
+          "modelID": "qwen3.5:9b",
+          "name": "Qwen3.5 9B (laptop)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": { "context": 32768, "output": 4096 }
+        }
+      }
+    },
+
+    // Ollama du desktop (RTX 5080 16 Go + 64 Go DDR5) joint via Tailscale
+    // Remplace "desktop" par le nom MagicDNS de ta machine (tailscale status)
+    "ollama-desktop": {
+      "name": "Ollama desktop (Tailscale)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://cachyos:11434/v1"
+      },
+      "models": {
+        "hf.co/unsloth/GLM-4.7-Flash-GGUF:Q8_0": {
+          // Modele cree avec ollama/Modelfile.glm-desktop (voir README)
+          "modelID": "hf.co/unsloth/GLM-4.7-Flash-GGUF:Q8_0",
+          "name": "GLM-4.7-Flash Q8_0 (desktop)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": { "context": 65536, "output": 16384 }
+        }
+      }
+    }
+  },
+
+  // -------------------------------------------------------------------
+  //  Agents integres : on change juste leur modele.
+  //  Les agents perso (orchestrateur, codeur-local, ...) sont en .md
+  // -------------------------------------------------------------------
+  "agents": {
+    // Codage direct quand tu veux piloter toi-meme (Tab)
+    "build": { "model": "openai/gpt-6.1-sol" },
+
+    // Planification sans edition : Claude via ton abonnement Copilot
+    "plan": { "model": "openai/gpt-6.1-sol" },
+
+    // Recherche dans le code (lecture seule) : modele gratuit Zen, rapide
+    "explore": { "model": "opencode/deepseek-v4.1-flash-free" },
+
+    // Sous-agent generaliste : abonnement ChatGPT
+    "general": { "model": "openai/gpt-6-luna" },
+
+    // Titres de session : gratuit Zen (fiable meme si le laptop n a pas Ollama lance)
+    // Option 100% locale : "ollama-laptop/qwen35-9b"
+    "title": { "model": "opencode/deepseek-v4.1-flash-free" }
+  },
+
+  // -------------------------------------------------------------------
+  //  Permissions globales (la derniere regle qui matche gagne)
+  //  Les agents ajoutent leurs propres regles par-dessus.
+  // -------------------------------------------------------------------
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "allow" },
+
+    // Shell : on demande par defaut...
+    { "action": "shell", "resource": "*", "effect": "ask" },
+
+    // ...sauf les commandes sans risque du quotidien 42 / dev
+    { "action": "shell", "resource": "ls*", "effect": "allow" },
+    { "action": "shell", "resource": "cat *", "effect": "allow" },
+    { "action": "shell", "resource": "pwd", "effect": "allow" },
+    { "action": "shell", "resource": "git status*", "effect": "allow" },
+    { "action": "shell", "resource": "git diff*", "effect": "allow" },
+    { "action": "shell", "resource": "git log*", "effect": "allow" },
+    { "action": "shell", "resource": "git show*", "effect": "allow" },
+    { "action": "shell", "resource": "make*", "effect": "allow" },
+    { "action": "shell", "resource": "cc *", "effect": "allow" },
+    { "action": "shell", "resource": "norminette*", "effect": "allow" },
+    { "action": "shell", "resource": "valgrind*", "effect": "allow" },
+    { "action": "shell", "resource": "python3 -m pytest*", "effect": "allow" },
+    { "action": "shell", "resource": "npm test*", "effect": "allow" },
+    { "action": "shell", "resource": "npm run lint*", "effect": "allow" },
+    { "action": "shell", "resource": "cargo check*", "effect": "allow" },
+    { "action": "shell", "resource": "cargo test*", "effect": "allow" },
+
+    // Garde-fous
+    { "action": "shell", "resource": "git push*", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf*", "effect": "deny" },
+    { "action": "shell", "resource": "sudo*", "effect": "deny" },
+
+    // Lecture ou ecriture hors du projet : toujours demander
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ]
+}

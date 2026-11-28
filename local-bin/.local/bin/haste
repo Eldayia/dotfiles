@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# haste : envoie du texte sur un hastebin self-hosted et renvoie le lien
+#
+# Usage :
+#   commande | haste       -> envoie la sortie de la commande
+#   haste --clip           -> envoie le contenu du presse-papier
+#   haste fichier.txt      -> envoie un fichier
+#   haste                  -> (sans pipe) envoie le presse-papier
+#
+# Le lien est affiche, copie dans le presse-papier et notifie.
+# Dependances : curl, jq, wl-clipboard, libnotify (optionnel)
+
+set -euo pipefail
+
+# A adapter : l'URL de ton hastebin (sans slash final)
+HASTE_URL="${HASTE_URL:-https://paste.camjouan.tech/}"
+# Optionnel : token si ton instance demande une authentification
+HASTE_TOKEN="${HASTE_TOKEN:-}"
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a haste "$@" || true
+    fi
+}
+
+die() {
+    echo "haste: $1" >&2
+    notify -u critical "Hastebin" "$1"
+    exit 1
+}
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+# Choix de la source du texte
+if [ "${1:-}" = "--clip" ] || { [ $# -eq 0 ] && [ -t 0 ]; }; then
+    wl-paste --no-newline > "$tmp" 2>/dev/null || die "presse-papier vide"
+elif [ $# -ge 1 ]; then
+    [ -f "$1" ] || die "fichier introuvable : $1"
+    cat -- "$1" > "$tmp"
+else
+    cat > "$tmp"
+fi
+
+[ -s "$tmp" ] || die "rien a envoyer"
+
+# Envoi
+auth=()
+if [ -n "$HASTE_TOKEN" ]; then
+    auth=(-H "Authorization: Bearer $HASTE_TOKEN")
+fi
+
+response="$(curl -fsS "${auth[@]}" --data-binary "@$tmp" "$HASTE_URL/documents")" \
+    || die "echec de l'envoi vers $HASTE_URL"
+
+key="$(printf '%s' "$response" | jq -r '.key // empty')"
+[ -n "$key" ] || die "reponse inattendue : $response"
+
+url="$HASTE_URL/$key"
+# Pour un lien brut a la place : url="$HASTE_URL/raw/$key"
+
+printf '%s' "$url" | wl-copy
+echo "$url"
+notify "Hastebin" "Lien copie : $url"

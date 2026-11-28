@@ -1,0 +1,9 @@
+engine_path = ""
+display_mode = "DEFAULT"
+log_level = "OFF"
+bot_depth = 10
+bot_difficulty = 0
+selected_skin_name = "Default"
+sound_enabled = false
+animations_enabled = false
+kitty_graphics_enabled = true

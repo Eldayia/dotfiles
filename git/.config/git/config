@@ -19,3 +19,10 @@
 	conflictStyle = zdiff3
 [diff]
 	colorMoved = default
+[pull]
+	rebase = false
+[init]
+	defaultBranch = main
+# Identité de l'école 42 (fichier local, hors dépôt) pour les projets Common-Core
+[includeIf "gitdir:~/Workspace/42/projects/Common-Core/"]
+	path = ~/.gitconfig-42

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+export TDF_CLI=1
+exec bash /home/eldayia/Workspace/42/tools/testeur_des_fous/run.sh "$@"

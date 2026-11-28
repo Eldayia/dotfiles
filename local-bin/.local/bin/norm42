@@ -1,0 +1,22 @@
+#!/bin/sh
+# norm42: norminette -> file:line:col: message
+NORM="$HOME/.local/bin/norminette"
+[ -x "$NORM" ] || NORM=norminette
+out=$("$NORM" --no-colors "$@" 2>&1)
+rc=$?
+printf '%s\n' "$out" | awk -v cwd="$(pwd)" '
+/: (Error|OK)!$/ {
+    f = $0; sub(/: (Error|OK)!$/, "", f)
+    if (f !~ /^\//) f = cwd "/" f
+    if ($0 ~ /OK!$/) print
+    next
+}
+/^(Error|Notice): / {
+    if (match($0, /line: *[0-9]+, col: *[0-9]+/)) {
+        s = substr($0, RSTART, RLENGTH); gsub(/[^0-9,]/, "", s); split(s, a, ",")
+        printf "%s:%s:%s: %s\n", f, a[1], a[2], $0
+    } else printf "%s:1:1: %s\n", f, $0
+    next
+}
+{ print }'
+exit $rc

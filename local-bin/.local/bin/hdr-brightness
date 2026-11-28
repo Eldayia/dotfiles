@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+
+set -e
+
+DEVICE="backlight:intel_backlight"
+HDR_FILE="$HOME/.config/niri/custom/hdr-brightness.kdl"
+
+# Plage de luminance SDR utilisée dans le pipeline HDR
+MIN_NITS=80
+MAX_NITS=600
+STEP=20
+
+case "$1" in
+    up)
+        dms ipc call brightness increment "$STEP" "$DEVICE"
+        ;;
+    down)
+        dms ipc call brightness decrement "$STEP" "$DEVICE"
+        ;;
+    *)
+        echo "Usage: hdr-brightness up|down"
+        exit 1
+        ;;
+esac
+
+# Récupère le pourcentage de brightnessctl (0-100)
+PERCENT=$(brightnessctl -d intel_backlight -m | awk -F, '{gsub("%","",$4); print $4}')
+
+# Évite une luminance HDR trop basse
+if (( PERCENT < 5 )); then
+    PERCENT=5
+fi
+
+# Mappe 0-100 % vers MIN_NITS-MAX_NITS
+NITS=$(( MIN_NITS + (MAX_NITS - MIN_NITS) * PERCENT / 100 ))
+
+cat > "$HDR_FILE" <<EOF
+output "eDP-1" {
+    hdr mode="on" {
+        reference-luminance $NITS
+        peak-luminance 600
+    }
+}
+EOF

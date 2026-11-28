@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+VAULT="$HOME/Documents/42-Piscine"
+QUARTZ="$HOME/Sites/42-notes"
+
+echo "→ Copie des notes publiques"
+
+rsync -av --delete \
+    --exclude='.obsidian/' \
+    --exclude='.trash/' \
+    "$VAULT/Public/" \
+    "$QUARTZ/content/"
+
+echo
+echo "→ Vérification du build"
+
+cd "$QUARTZ"
+
+npx quartz build
+
+echo
+echo "→ Publication GitHub"
+
+npx quartz sync
+
+echo
+echo "✓ Publication terminée"

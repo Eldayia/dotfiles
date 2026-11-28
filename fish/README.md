@@ -1,0 +1,58 @@
+# Fish
+
+Configuration adaptée de `zsh/.config/zsh`, avec Starship et la palette Catppuccin Mocha.
+
+```sh
+sudo pacman -S --needed fish starship
+stow --dir="$HOME/dotfiles" --target="$HOME" --simulate --restow fish starship
+stow --dir="$HOME/dotfiles" --target="$HOME" --restow fish starship
+fish
+```
+
+`config.fish` charge l'environnement pour tous les shells ; les alias, fonctions,
+couleurs, raccourcis et outils sont chargés seulement en mode interactif.
+Les suggestions, la coloration et les complétions utilisent les fonctions natives
+de Fish. Oh My Zsh et Powerlevel10k restent propres à Zsh.
+
+Les alias personnels et les fonctions (`mkcd`, `backup`, `venv`, `va`, `croot`,
+`newrepo`, `gclone`, `gitinfo`, `serve`, `killport`, `search`, `findfile`, `mkscript`,
+`whichall`, `y`, `zj`, `qsync`, `qserve`, `qdeploy`) sont portés en syntaxe Fish.
+`venv` et `va` chargent `activate.fish`. `reload` relance Fish ; `fishrc` et
+`fishconfig` ouvrent sa configuration. Les alias Git courants sont définis
+explicitement dans `aliases.fish` ; l'ensemble des alias Oh My Zsh n'est pas importé.
+`showpath` affiche le PATH ; `path` conserve son rôle de commande native Fish.
+
+Les outils sont initialisés uniquement lorsqu'ils sont installés : fzf (Ctrl+T,
+Alt+C, Ctrl+R en l'absence d'Atuin), Atuin (Ctrl+R), zoxide (`z`, `zi`), direnv,
+mise, navi (Ctrl+G), television (Alt+T) et Starship (configuration partagée).
+Les flèches recherchent dans l'historique ; Ctrl+Espace accepte une suggestion.
+
+La complétion de `42ex` propose ses sous-commandes, options et exercices, ainsi
+que les niveaux, dépôts et identifiants lus dans son index local existant
+(`$XDG_CACHE_HOME/42ex/index-v2.json`). Elle nécessite `jq` et ne reconstruit pas
+l'index pendant la frappe ; utiliser `42ex refresh` pour actualiser les exercices.
+
+L'historique Fish reste dans `$XDG_DATA_HOME/fish` et n'est pas importé depuis Zsh.
+Les variables universelles sont ignorées par Git ; les complétions générées par
+Fish restent dans son cache. Les complétions personnelles sont versionnées dans
+`completions/`.
+Les réglages versionnés utilisent des variables globales ; modifier les fichiers
+du dépôt pour les conserver. `fish_config` et `funcsave` peuvent créer des fichiers
+locaux : vérifier `git status` avant de les versionner.
+
+Le shell de connexion reste Zsh. Pour choisir Fish par défaut après essai :
+
+```sh
+chsh -s /usr/bin/fish
+```
+
+Puis se déconnecter et se reconnecter. Retour à Zsh : `chsh -s /usr/bin/zsh`.
+Le script général `setup-user.sh` choisit toujours Zsh ; sélectionner Fish après
+son exécution pour restaurer cette préférence. Ghostty détecte le shell utilisé.
+
+Validation :
+
+```sh
+fish -n ~/dotfiles/fish/.config/fish/*.fish
+fish_indent --check ~/dotfiles/fish/.config/fish/*.fish
+```

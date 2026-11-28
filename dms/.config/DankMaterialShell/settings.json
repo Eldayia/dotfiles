@@ -77,11 +77,6 @@
       "rightWidgets": [
         "systemTray",
         "clipboard",
-        "dankKDEConnect",
-        "notificationButton",
-        "cpuUsage",
-        "memUsage",
-        "intelGpuMonitor",
         "battery",
         {
           "id": "controlCenterButton",

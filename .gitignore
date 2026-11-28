@@ -43,3 +43,4 @@ __pycache__/
 /dms/.config/DankMaterialShell/.changelog-*
 /kitty/.config/kitty/dank-*.conf
 /zsh/.config/atuin/permissions.ai.toml
+/niri/.config/niri/dms/binds-next.kdl

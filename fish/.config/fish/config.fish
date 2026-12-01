@@ -10,7 +10,7 @@ if status is-interactive
         end
     end
     fish_default_key_bindings
-    for config_file in theme aliases functions keybindings tools
+    for config_file in theme aliases functions keybindings tools ai
         source $__fish_config_dir/$config_file.fish
     end
     bind \eg favorites_menu

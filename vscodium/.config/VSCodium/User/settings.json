@@ -1,0 +1,452 @@
+// VSCodium : environnement aligné sur Neovim (Catppuccin Mocha, Vim, menu
+// Espace façon which-key) et sur CLion (clangd, CMake, LLDB, inlay hints).
+// Raccourcis : keybindings.json · Tâches 42 : tasks.json
+// Extensions : ~/dotfiles/packages/vscodium-extensions.txt
+{
+    //------------------------------------------------------------------------
+    // Apparence
+    //------------------------------------------------------------------------
+    "workbench.colorTheme": "Catppuccin Mocha",
+    "workbench.iconTheme": "catppuccin-mocha",
+    "workbench.preferredDarkColorTheme": "Catppuccin Mocha",
+    "workbench.preferredLightColorTheme": "Catppuccin Latte",
+    "catppuccin.accentColor": "mauve",
+    "catppuccin.boldKeywords": true,
+    "catppuccin.italicComments": true,
+    "catppuccin.workbenchMode": "default",
+    "catppuccin.bracketMode": "neovim",
+
+    "editor.fontFamily": "'JetBrainsMono Nerd Font', monospace",
+    "editor.fontSize": 15,
+    "editor.lineHeight": 1.5,
+    "editor.fontLigatures": true,
+    "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font'",
+    "terminal.integrated.fontSize": 14,
+    "debug.console.fontFamily": "'JetBrainsMono Nerd Font'",
+
+    "window.titleBarStyle": "custom",
+    "window.menuBarVisibility": "compact",
+    "window.commandCenter": true,
+    "window.restoreWindows": "all",
+    "workbench.startupEditor": "none",
+    "workbench.tree.indent": 14,
+    "workbench.tree.renderIndentGuides": "always",
+    "workbench.editor.highlightModifiedTabs": true,
+    "workbench.editor.decorations.colors": true,
+    "workbench.editor.decorations.badges": true,
+    "workbench.list.smoothScrolling": true,
+    "workbench.layoutControl.enabled": false,
+    "breadcrumbs.enabled": true,
+
+    //------------------------------------------------------------------------
+    // Éditeur : équivalents de options.lua
+    //------------------------------------------------------------------------
+    "editor.lineNumbers": "on",
+    "editor.cursorBlinking": "solid",
+    "editor.cursorSmoothCaretAnimation": "on",
+    "editor.cursorSurroundingLines": 6,
+    "editor.cursorSurroundingLinesStyle": "all",
+    "editor.renderLineHighlight": "all",
+    "editor.wordWrap": "off",
+    "editor.rulers": [80],
+    "editor.minimap.enabled": false,
+    "editor.smoothScrolling": true,
+    "editor.stickyScroll.enabled": true,
+    // Comme `list` + `listchars` dans Neovim.
+    "editor.renderWhitespace": "boundary",
+    "editor.renderControlCharacters": true,
+    "editor.guides.indentation": true,
+    "editor.guides.bracketPairs": "active",
+    "editor.bracketPairColorization.enabled": true,
+    "editor.linkedEditing": true,
+    "editor.semanticHighlighting.enabled": true,
+    "editor.inlayHints.enabled": "onUnlessPressed",
+    "editor.suggest.preview": true,
+    "editor.inlineSuggest.enabled": true,
+    "editor.acceptSuggestionOnEnter": "smart",
+    "editor.tabCompletion": "off",
+    "editor.suggestSelection": "first",
+    "editor.parameterHints.enabled": true,
+    "editor.hover.delay": 300,
+    "editor.glyphMargin": true,
+    "editor.folding": true,
+    "editor.foldingStrategy": "auto",
+    "editor.showFoldingControls": "mouseover",
+    // Formatage explicite, comme Conform : Espace l f, ou F2 pour C/42.
+    "editor.formatOnSave": false,
+    "editor.formatOnPaste": false,
+    "editor.detectIndentation": false,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "files.autoSave": "off",
+    "files.exclude": {
+        "**/.git": true,
+        "**/__pycache__": true,
+        "**/.ruff_cache": true,
+        "**/.pytest_cache": true,
+        "**/*.o": true
+    },
+    "search.smartCase": true,
+    "diffEditor.ignoreTrimWhitespace": false,
+
+    //------------------------------------------------------------------------
+    // Norme 42 : vraies tabulations de 4 colonnes
+    //------------------------------------------------------------------------
+    "[c]": {
+        "editor.insertSpaces": false,
+        "editor.tabSize": 4,
+        "editor.formatOnSave": false,
+        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+    },
+    "[cpp]": {
+        "editor.insertSpaces": false,
+        "editor.tabSize": 4,
+        "editor.formatOnSave": false,
+        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+    },
+    "[makefile]": {
+        "editor.insertSpaces": false,
+        "editor.tabSize": 4
+    },
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff"
+    },
+    "[lua]": {
+        "editor.defaultFormatter": "sumneko.lua"
+    },
+    "[shellscript]": {
+        "editor.defaultFormatter": "foxundermoon.shell-format"
+    },
+    "[markdown]": {
+        "editor.wordWrap": "on",
+        "files.trimTrailingWhitespace": false
+    },
+
+    //------------------------------------------------------------------------
+    // Explorateur : comme Neo-tree
+    //------------------------------------------------------------------------
+    "explorer.compactFolders": false,
+    "explorer.confirmDragAndDrop": false,
+    "explorer.autoReveal": true,
+    "explorer.decorations.colors": true,
+    "explorer.fileNesting.enabled": false,
+
+    //------------------------------------------------------------------------
+    // Vim (vscodevim)
+    //------------------------------------------------------------------------
+    "vim.leader": "<space>",
+    "vim.useSystemClipboard": true,
+    "vim.hlsearch": true,
+    "vim.incsearch": true,
+    "vim.ignorecase": true,
+    "vim.smartcase": true,
+    "vim.surround": true,
+    "vim.highlightedyank.enable": true,
+    "vim.highlightedyank.duration": 200,
+    "vim.highlightedyank.color": "#cba6f74d",
+    "vim.foldfix": true,
+    "vim.cursorStylePerMode.normal": "block",
+    "vim.cursorStylePerMode.insert": "line",
+    "vim.cursorStylePerMode.visual": "block",
+    "vim.cursorStylePerMode.replace": "underline",
+    "vim.statusBarColorControl": false,
+    // Ces touches restent à VSCodium (navigation, sauvegarde, palette…).
+    "vim.handleKeys": {
+        "<C-h>": false,
+        "<C-j>": false,
+        "<C-k>": false,
+        "<C-l>": false,
+        "<C-s>": false,
+        "<C-p>": false,
+        "<C-b>": false,
+        "<C-f>": false,
+        "<C-\\>": false
+    },
+    "vim.normalModeKeyBindingsNonRecursive": [
+        // Espace : menu which-key (voir whichkey.bindings)
+        { "before": ["<space>"], "commands": ["whichkey.show"] },
+        // Buffers : Shift + h/l (bufferline)
+        { "before": ["H"], "commands": ["workbench.action.previousEditorInGroup"] },
+        { "before": ["L"], "commands": ["workbench.action.nextEditorInGroup"] },
+        // LSP : mêmes touches que lsp.lua
+        { "before": ["K"], "commands": ["editor.action.showHover"] },
+        { "before": ["g", "D"], "commands": ["editor.action.revealDeclaration"] },
+        { "before": ["g", "i"], "commands": ["editor.action.goToImplementation"] },
+        { "before": ["g", "T"], "commands": ["editor.action.goToTypeDefinition"] },
+        { "before": ["g", "r"], "commands": ["editor.action.goToReferences"] },
+        // Diagnostics et hunks Git
+        { "before": ["]", "d"], "commands": ["editor.action.marker.next"] },
+        { "before": ["[", "d"], "commands": ["editor.action.marker.prev"] },
+        { "before": ["]", "h"], "commands": ["workbench.action.editor.nextChange"] },
+        { "before": ["[", "h"], "commands": ["workbench.action.editor.previousChange"] },
+        // Fenêtres : Alt + h/j/k/l
+        { "before": ["<A-h>"], "commands": ["workbench.action.decreaseViewWidth"] },
+        { "before": ["<A-l>"], "commands": ["workbench.action.increaseViewWidth"] },
+        { "before": ["<A-j>"], "commands": ["workbench.action.increaseViewHeight"] },
+        { "before": ["<A-k>"], "commands": ["workbench.action.decreaseViewHeight"] },
+        // Efface la surbrillance de recherche
+        { "before": ["<Esc>"], "commands": [":nohl"] }
+    ],
+    "vim.visualModeKeyBindingsNonRecursive": [
+        { "before": ["<space>"], "commands": ["whichkey.show"] },
+        { "before": [">"], "commands": ["editor.action.indentLines"] },
+        { "before": ["<"], "commands": ["editor.action.outdentLines"] }
+    ],
+
+    //------------------------------------------------------------------------
+    // Menu Espace (which-key) : mêmes groupes que Neovim
+    //------------------------------------------------------------------------
+    "whichkey.delay": 300,
+    "whichkey.sortOrder": "alphabetically",
+    "whichkey.bindings": [
+        { "key": "e", "name": "Explorateur", "type": "command", "command": "workbench.action.toggleSidebarVisibility" },
+        { "key": "/", "name": "Chercher dans le fichier", "type": "command", "command": "actions.find" },
+        { "key": "c", "name": "42 : compiler le fichier C", "type": "command", "command": "workbench.action.tasks.runTask", "args": "42: compiler le fichier C" },
+        { "key": "r", "name": "42 : exécuter le binaire", "type": "command", "command": "workbench.action.tasks.runTask", "args": "42: exécuter le binaire" },
+        { "key": "n", "name": "42 : Norminette du projet", "type": "command", "command": "workbench.action.tasks.runTask", "args": "42: norminette (projet)" },
+        { "key": "p", "name": "Projets", "type": "command", "command": "projectManager.listProjects" },
+        { "key": "q", "name": "Fermer l'éditeur", "type": "command", "command": "workbench.action.closeActiveEditor" },
+        { "key": "Q", "name": "Quitter", "type": "command", "command": "workbench.action.quit" },
+        { "key": "?", "name": "Tous les raccourcis", "type": "command", "command": "workbench.action.openGlobalKeybindings" },
+        {
+            "key": "f", "name": "+Chercher", "type": "bindings", "bindings": [
+                { "key": "f", "name": "Fichiers", "type": "command", "command": "workbench.action.quickOpen" },
+                { "key": "g", "name": "Texte dans le projet", "type": "command", "command": "workbench.action.findInFiles" },
+                { "key": "b", "name": "Buffers", "type": "command", "command": "workbench.action.showAllEditorsByMostRecentlyUsed" },
+                { "key": "r", "name": "Récents", "type": "command", "command": "workbench.action.openRecent" },
+                { "key": "h", "name": "Commandes", "type": "command", "command": "workbench.action.showCommands" },
+                { "key": "k", "name": "Raccourcis", "type": "command", "command": "workbench.action.openGlobalKeybindings" }
+            ]
+        },
+        {
+            "key": "s", "name": "+Symboles", "type": "bindings", "bindings": [
+                { "key": "s", "name": "Symboles du fichier", "type": "command", "command": "workbench.action.gotoSymbol" },
+                { "key": "S", "name": "Symboles du projet", "type": "command", "command": "workbench.action.showAllSymbols" },
+                { "key": "o", "name": "Structure", "type": "command", "command": "outline.focus" }
+            ]
+        },
+        {
+            "key": "l", "name": "+LSP", "type": "bindings", "bindings": [
+                { "key": "r", "name": "Renommer", "type": "command", "command": "editor.action.rename" },
+                { "key": "a", "name": "Code action", "type": "command", "command": "editor.action.quickFix" },
+                { "key": "d", "name": "Diagnostic", "type": "command", "command": "editor.action.showHover" },
+                { "key": "f", "name": "Formater", "type": "command", "command": "editor.action.formatDocument" },
+                { "key": "s", "name": "Header / source (clangd)", "type": "command", "command": "clangd.switchheadersource" },
+                { "key": "R", "name": "Redémarrer clangd", "type": "command", "command": "clangd.restart" }
+            ]
+        },
+        {
+            "key": "x", "name": "+Diagnostics", "type": "bindings", "bindings": [
+                { "key": "x", "name": "Tous les problèmes", "type": "command", "command": "workbench.actions.view.problems" },
+                { "key": "d", "name": "Diagnostic de la ligne", "type": "command", "command": "editor.action.showHover" }
+            ]
+        },
+        {
+            "key": "g", "name": "+Git", "type": "bindings", "bindings": [
+                { "key": "g", "name": "LazyGit", "type": "command", "command": "workbench.action.tasks.runTask", "args": "LazyGit" },
+                { "key": "p", "name": "Aperçu du hunk", "type": "command", "command": "editor.action.dirtydiff.next" },
+                { "key": "s", "name": "Stage le hunk", "type": "command", "command": "git.stageSelectedRanges" },
+                { "key": "r", "name": "Restaurer le hunk", "type": "command", "command": "git.revertSelectedRanges" },
+                { "key": "S", "name": "Stage le fichier", "type": "command", "command": "git.stage" },
+                { "key": "R", "name": "Restaurer le fichier", "type": "command", "command": "git.clean" },
+                { "key": "b", "name": "Blame de la ligne", "type": "command", "command": "gitlens.toggleLineBlame" },
+                { "key": "B", "name": "Blame du fichier", "type": "command", "command": "gitlens.toggleFileBlame" },
+                { "key": "d", "name": "Diff du fichier", "type": "command", "command": "git.openChange" },
+                { "key": "c", "name": "Cloner", "type": "command", "command": "git.clone" },
+                { "key": "e", "name": "Panneau Git", "type": "command", "command": "workbench.view.scm" },
+                { "key": "l", "name": "Graphe", "type": "command", "command": "git-graph.view" }
+            ]
+        },
+        {
+            "key": "b", "name": "+Buffers", "type": "bindings", "bindings": [
+                { "key": "d", "name": "Fermer", "type": "command", "command": "workbench.action.closeActiveEditor" },
+                { "key": "o", "name": "Fermer les autres", "type": "command", "command": "workbench.action.closeOtherEditors" },
+                { "key": "n", "name": "Suivant", "type": "command", "command": "workbench.action.nextEditor" },
+                { "key": "p", "name": "Précédent", "type": "command", "command": "workbench.action.previousEditor" },
+                { "key": "s", "name": "Choisir", "type": "command", "command": "workbench.action.showAllEditors" }
+            ]
+        },
+        {
+            "key": "w", "name": "+Fenêtres", "type": "bindings", "bindings": [
+                { "key": "v", "name": "Split vertical", "type": "command", "command": "workbench.action.splitEditorRight" },
+                { "key": "s", "name": "Split horizontal", "type": "command", "command": "workbench.action.splitEditorDown" },
+                { "key": "q", "name": "Fermer", "type": "command", "command": "workbench.action.closeEditorsInGroup" },
+                { "key": "o", "name": "Garder seulement celle-ci", "type": "command", "command": "workbench.action.closeEditorsInOtherGroups" },
+                { "key": "=", "name": "Tailles égales", "type": "command", "command": "workbench.action.evenEditorWidths" }
+            ]
+        },
+        {
+            "key": "t", "name": "+Toggle / Terminal", "type": "bindings", "bindings": [
+                { "key": "t", "name": "Terminal", "type": "command", "command": "workbench.action.terminal.toggleTerminal" },
+                { "key": "l", "name": "Caractères invisibles", "type": "command", "command": "editor.action.toggleRenderWhitespace" },
+                { "key": "w", "name": "Retour à la ligne", "type": "command", "command": "editor.action.toggleWordWrap" },
+                { "key": "m", "name": "Minimap", "type": "command", "command": "editor.action.toggleMinimap" },
+                { "key": "z", "name": "Mode zen", "type": "command", "command": "workbench.action.toggleZenMode" }
+            ]
+        },
+        {
+            "key": "o", "name": "+Tâches", "type": "bindings", "bindings": [
+                { "key": "r", "name": "Lancer une tâche", "type": "command", "command": "workbench.action.tasks.runTask" },
+                { "key": "t", "name": "Relancer la dernière", "type": "command", "command": "workbench.action.tasks.reRunTask" },
+                { "key": "b", "name": "Build (CMake / make)", "type": "command", "command": "workbench.action.tasks.build" }
+            ]
+        },
+        {
+            "key": "u", "name": "+Tests", "type": "bindings", "bindings": [
+                { "key": "t", "name": "Test le plus proche", "type": "command", "command": "testing.runAtCursor" },
+                { "key": "f", "name": "Tester le fichier", "type": "command", "command": "testing.runCurrentFile" },
+                { "key": "s", "name": "Résultats", "type": "command", "command": "workbench.view.testing.focus" },
+                { "key": "o", "name": "Sortie", "type": "command", "command": "testing.showMostRecentOutput" }
+            ]
+        },
+        {
+            "key": "d", "name": "+Débogage", "type": "bindings", "bindings": [
+                { "key": "u", "name": "Interface", "type": "command", "command": "workbench.view.debug" },
+                { "key": "s", "name": "Démarrer", "type": "command", "command": "workbench.action.debug.start" },
+                { "key": "q", "name": "Arrêter", "type": "command", "command": "workbench.action.debug.stop" },
+                { "key": "b", "name": "Point d'arrêt", "type": "command", "command": "editor.debug.action.toggleBreakpoint" }
+            ]
+        }
+    ],
+
+    //------------------------------------------------------------------------
+    // C / C++ : clangd (cpptools n'est pas disponible dans VSCodium)
+    //------------------------------------------------------------------------
+    "clangd.path": "/usr/bin/clangd",
+    "clangd.arguments": [
+        "--background-index",
+        "--clang-tidy",
+        "--completion-style=detailed",
+        "--function-arg-placeholders",
+        "--header-insertion=iwyu"
+    ],
+    "clangd.checkUpdates": false,
+    "clangd.detectExtensionConflicts": true,
+    "cmake.configureOnOpen": false,
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+    "cmake.exportCompileCommandsFile": true,
+    "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+    "cmake.options.statusBarVisibility": "compact",
+    "cmake.debugConfig": { "type": "lldb" },
+
+    //------------------------------------------------------------------------
+    // 42
+    //------------------------------------------------------------------------
+    "42header.username": "camjouan",
+    "42header.email": "camjouan@learner.42.tech",
+    "codam-norminette-3.command": "norminette",
+    "codam-norminette-3.displayErrorName": true,
+
+    //------------------------------------------------------------------------
+    // Diagnostics en fin de ligne (virtual_text) : Error Lens
+    //------------------------------------------------------------------------
+    "errorLens.enabledDiagnosticLevels": ["error", "warning", "info"],
+    "errorLens.messageTemplate": "● $message",
+    "errorLens.delay": 250,
+    "errorLens.gutterIconsEnabled": true,
+    "errorLens.gutterIconSet": "circle",
+    "errorLens.followCursor": "allLines",
+    "errorLens.fontStyleItalic": true,
+
+    //------------------------------------------------------------------------
+    // Python, Lua, shell
+    //------------------------------------------------------------------------
+    "python.languageServer": "None",
+    "basedpyright.analysis.typeCheckingMode": "standard",
+    "python.testing.pytestEnabled": true,
+    "Lua.runtime.version": "LuaJIT",
+    "Lua.diagnostics.globals": ["vim"],
+    "Lua.workspace.checkThirdParty": false,
+    "Lua.telemetry.enable": false,
+
+    //------------------------------------------------------------------------
+    // Git
+    //------------------------------------------------------------------------
+    "git.autofetch": false,
+    "git.confirmSync": true,
+    "git.openRepositoryInParentFolders": "always",
+    "scm.diffDecorations": "gutter",
+    "gitlens.currentLine.enabled": false,
+    "gitlens.codeLens.enabled": false,
+    "gitlens.hovers.currentLine.over": "line",
+    "gitlens.statusBar.enabled": true,
+    "gitlens.telemetry.enabled": false,
+    "gitlens.ai.enabled": false,
+
+    //------------------------------------------------------------------------
+    // Terminal : comme toggleterm (fish, en bas)
+    //------------------------------------------------------------------------
+    "terminal.integrated.defaultProfile.linux": "fish",
+    // Couleurs du thème telles quelles (sinon VSCodium éclaircit les gris de fish).
+    "terminal.integrated.minimumContrastRatio": 1,
+    "terminal.integrated.cursorStyle": "line",
+    "terminal.integrated.cursorBlinking": false,
+    "terminal.integrated.smoothScrolling": true,
+    "terminal.integrated.enableMultiLinePasteWarning": "never",
+    // Laisse passer Ctrl+h/j/k/l et Ctrl+\ à VSCodium depuis le terminal.
+    "terminal.integrated.commandsToSkipShell": [
+        "workbench.action.navigateLeft",
+        "workbench.action.navigateRight",
+        "workbench.action.navigateUp",
+        "workbench.action.navigateDown",
+        "workbench.action.terminal.toggleTerminal"
+    ],
+
+    //------------------------------------------------------------------------
+    // Débogage : CodeLLDB, comme nvim-dap / CLion
+    //------------------------------------------------------------------------
+    "debug.toolBarLocation": "docked",
+    "debug.inlineValues": "on",
+    "debug.showBreakpointsInOverviewRuler": true,
+    "lldb.showDisassembly": "auto",
+    "lldb.dereferencePointers": true,
+    "lldb.consoleMode": "evaluate",
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "C : fichier courant (cc -g)",
+                "type": "lldb",
+                "request": "launch",
+                "preLaunchTask": "42: compiler le fichier C",
+                "program": "/tmp/codium42_${fileBasenameNoExtension}",
+                "cwd": "${fileDirname}"
+            },
+            {
+                "name": "Exécutable du projet",
+                "type": "lldb",
+                "request": "launch",
+                "program": "${workspaceFolder}/${input:executable}",
+                "cwd": "${workspaceFolder}"
+            }
+        ],
+        "inputs": [
+            {
+                "id": "executable",
+                "type": "promptString",
+                "description": "Exécutable (compilé avec -g), relatif au projet",
+                "default": "a.out"
+            }
+        ]
+    },
+
+    //------------------------------------------------------------------------
+    // Confidentialité et bruit
+    //------------------------------------------------------------------------
+    "telemetry.telemetryLevel": "off",
+    "update.mode": "none",
+    "extensions.autoUpdate": "on",
+    "workbench.enableExperiments": false,
+    "workbench.tips.enabled": false,
+    "security.workspace.trust.untrustedFiles": "open",
+    "projectManager.git.baseFolders": [
+        "~/dev",
+        "~/Projects",
+        "~/Workspace",
+        "~/dotfiles"
+    ],
+    "gitlens.graph.details.location": "auto"
+}

@@ -239,3 +239,6 @@ fi
 alias francinette=/home/eldayia/francinette/tester.sh
 
 alias paco=/home/eldayia/francinette/tester.sh
+
+eval "$(atuin init zsh)"
+source ~/.config/coach-shell.zsh

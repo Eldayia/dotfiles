@@ -36,6 +36,7 @@ stockfish
 termius
 vesktop
 vlc-git
+vscodium-bin
 walker-bin
 webstorm
 webstorm-jre

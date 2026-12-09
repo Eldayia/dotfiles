@@ -77,6 +77,38 @@
       "rightWidgets": [
         "systemTray",
         "clipboard",
+        {
+          "id": "dankChat",
+          "enabled": true
+        },
+        {
+          "id": "protonVPN",
+          "enabled": false
+        },
+        {
+          "id": "vpnControl",
+          "enabled": true
+        },
+        {
+          "id": "dankscale",
+          "enabled": true
+        },
+        {
+          "id": "dockerManager",
+          "enabled": true
+        },
+        {
+          "id": "aiOverviewControl",
+          "enabled": false
+        },
+        {
+          "id": "systemMonitorPlus",
+          "enabled": true
+        },
+        {
+          "id": "gbudsWatch",
+          "enabled": true
+        },
         "battery",
         {
           "id": "controlCenterButton",
@@ -233,5 +265,10 @@
       ]
     }
   ],
-  "blurBorderSeeded": true
+  "blurBorderSeeded": true,
+  "dmsWindowsFloatingSeeded": [
+    "niri"
+  ],
+  "keyboardLayouts": "fr, us",
+  "keyboardOptions": "grp:alt_shift_toggle"
 }

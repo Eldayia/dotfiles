@@ -1,131 +1,230 @@
 {
+  // OpenCode V2 - setup multi-agents
+  // Schema V2 : "permissions" (tableau ordonne), "providers", "agents".
+  // REGLE D'OR des permissions : LA DERNIERE REGLE QUI MATCHE GAGNE.
+  // Donc : regles larges en haut, exceptions en bas.
   "$schema": "https://opencode.ai/config.json",
 
-  // -------------------------------------------------------------------
-  //  Setup agentique de Camille - OpenCode V2
-  //  A placer dans ~/.config/opencode/opencode.jsonc
-  //  Les agents perso sont dans ~/.config/opencode/agents/*.md
-  // -------------------------------------------------------------------
-
-  // Modele par defaut : abonnement ChatGPT Plus/Pro
-  // (/connect -> OpenAI -> Sign in with ChatGPT)
-  "model": "openai/gpt-6.1-sol",
-
-  // Agent principal au lancement (Tab pour basculer vers build / plan / mentor42 / local)
-  "default_agent": "orchestrateur",
-
+  // Modele par defaut = abonnement Kimi Code (quota separe de Go).
+  "model": "kimi-code-plan-global/k3-256k",
+  "default_agent": "orchestrator",
   "update": "notify",
+  "snapshots": true,
 
-  // -------------------------------------------------------------------
-  //  Providers
-  //  OpenAI (ChatGPT), GitHub Copilot, OpenCode Zen, Google et Anthropic
-  //  sont dans le catalogue : il suffit de faire /connect, rien a declarer.
-  //  On declare seulement les deux Ollama.
-  // -------------------------------------------------------------------
+  "watcher": {
+    "ignore": [
+      "**/.git/**",
+      "**/node_modules/**",
+      "**/target/**",
+      "**/build/**",
+      "**/dist/**",
+      "**/__pycache__/**",
+      "**/*.o",
+      "**/*.a"
+    ]
+  },
+
+  "permissions": [
+    // ---------- Base ----------
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" },
+
+    // ---------- Shell : tout demande, sauf la liste blanche ----------
+    // Attention : le matching porte sur la commande ENTIERE.
+    // "git status *" ne matche PAS "git status" tout seul -> on met les deux.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+
+    { "action": "shell", "resource": "pwd", "effect": "allow" },
+    { "action": "shell", "resource": "ls", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "shell", "resource": "wc *", "effect": "allow" },
+
+    { "action": "shell", "resource": "git status", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git blame *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch", "effect": "allow" },
+    { "action": "shell", "resource": "git branch --list*", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree list*", "effect": "allow" },
+
+    // 42 / C
+    { "action": "shell", "resource": "make", "effect": "allow" },
+    { "action": "shell", "resource": "make *", "effect": "allow" },
+    { "action": "shell", "resource": "norminette", "effect": "allow" },
+    { "action": "shell", "resource": "norminette *", "effect": "allow" },
+    { "action": "shell", "resource": "cc *", "effect": "allow" },
+    { "action": "shell", "resource": "gcc *", "effect": "allow" },
+    { "action": "shell", "resource": "clang *", "effect": "allow" },
+    { "action": "shell", "resource": "valgrind *", "effect": "allow" },
+    { "action": "shell", "resource": "nm *", "effect": "allow" },
+
+    // Web / Python / Rust
+    { "action": "shell", "resource": "npm test", "effect": "allow" },
+    { "action": "shell", "resource": "npm test *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run lint*", "effect": "allow" },
+    { "action": "shell", "resource": "npm run check*", "effect": "allow" },
+    { "action": "shell", "resource": "npm run test*", "effect": "allow" },
+    { "action": "shell", "resource": "pytest", "effect": "allow" },
+    { "action": "shell", "resource": "pytest *", "effect": "allow" },
+    { "action": "shell", "resource": "python3 -m pytest*", "effect": "allow" },
+    { "action": "shell", "resource": "cargo test*", "effect": "allow" },
+    { "action": "shell", "resource": "cargo check*", "effect": "allow" },
+    { "action": "shell", "resource": "cargo clippy*", "effect": "allow" },
+    { "action": "shell", "resource": "cargo build*", "effect": "allow" },
+
+    // ---------- Exceptions dangereuses (APRES la liste blanche) ----------
+    { "action": "shell", "resource": "git branch -d*", "effect": "ask" },
+    { "action": "shell", "resource": "git branch -D*", "effect": "ask" },
+    { "action": "shell", "resource": "git branch -m*", "effect": "ask" },
+    { "action": "shell", "resource": "git diff *--output*", "effect": "ask" },
+    { "action": "shell", "resource": "rg *--hidden*", "effect": "ask" },
+    { "action": "shell", "resource": "rg *-uu*", "effect": "ask" },
+    { "action": "shell", "resource": "rg *--no-ignore*", "effect": "ask" },
+    { "action": "shell", "resource": "git push*", "effect": "ask" },
+    { "action": "shell", "resource": "git commit*", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "ask" },
+    { "action": "shell", "resource": "git clean*", "effect": "ask" },
+    { "action": "shell", "resource": "git checkout -- *", "effect": "ask" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose down*", "effect": "ask" },
+    { "action": "shell", "resource": "docker system prune*", "effect": "ask" },
+    { "action": "shell", "resource": "kubectl delete *", "effect": "ask" },
+    { "action": "shell", "resource": "terraform destroy*", "effect": "ask" },
+    // Toute commande qui mentionne un secret repasse en "ask"
+    { "action": "shell", "resource": "*.env*", "effect": "ask" },
+    { "action": "shell", "resource": "*.pem*", "effect": "ask" },
+    { "action": "shell", "resource": "*id_rsa*", "effect": "ask" },
+    { "action": "shell", "resource": "*id_ed25519*", "effect": "ask" },
+    { "action": "shell", "resource": "*.ssh/*", "effect": "ask" },
+    { "action": "shell", "resource": "*auth.json*", "effect": "ask" },
+
+    // ---------- Secrets : lecture et ecriture interdites ----------
+    // "*" matche aussi "/", donc "*.env" couvre tous les sous-dossiers.
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "read", "resource": "*.env.sample", "effect": "allow" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "*id_rsa", "effect": "deny" },
+    { "action": "read", "resource": "*id_ed25519", "effect": "deny" },
+    { "action": "read", "resource": "*/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "*/opencode/auth.json", "effect": "deny" },
+    { "action": "read", "resource": "*/.claude/.credentials.json", "effect": "deny" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "edit", "resource": "*.pem", "effect": "deny" },
+    { "action": "edit", "resource": "*/.ssh/*", "effect": "deny" },
+
+    // ---------- Sous-agents ----------
+    // Les escalades (modeles chers) demandent TON accord a chaque appel.
+    // C'est la seule vraie limite de cout : une consigne dans un prompt n'en est pas une.
+    { "action": "subagent", "resource": "*", "effect": "allow" },
+    { "action": "subagent", "resource": "escalation-*", "effect": "ask" },
+    // Les modeles locaux uncensored ne recoivent jamais de travail sans ton accord
+    { "action": "subagent", "resource": "local/*", "effect": "ask" }
+  ],
+
+  "agents": {
+    // Trois orchestrateurs, meme prompt, trois quotas differents.
+    // Kimi sature -> Tab -> orchestrator-go -> Tab -> orchestrator-zai.
+    "orchestrator": {
+      "description": "Primary coordinator on the Kimi Code plan (own quota). Plans, delegates to subagents, verifies, reports. Does not edit code itself.",
+      "mode": "primary",
+      // k3-256k : meme qualite que k3 sous 256K, environ deux fois moins de quota.
+      // Si ton plan inclut k3.1-pro, tu peux le mettre ici.
+      "model": "kimi-code-plan-global/k3-256k",
+      "color": "#89b4fa",
+      "steps": 60,
+      "system": "{file:./prompts/orchestrator.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "orchestrator-go": {
+      "description": "Same coordinator as orchestrator, running on OpenCode Go. Use when the Kimi Code plan is rate-limited or down.",
+      "mode": "primary",
+      "model": "opencode-go/kimi-k3.1-pro",
+      "color": "#74c7ec",
+      "steps": 60,
+      "system": "{file:./prompts/orchestrator.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "orchestrator-zai": {
+      "description": "Same coordinator as orchestrator, running on the Z.ai GLM Coding Plan. Last fallback when both Kimi and OpenCode Go are rate-limited or down.",
+      "mode": "primary",
+      // Z.AI Coding Plan (verifie : GLM-5.4, GLM-5.3, GLM-5.3-Flash)
+      "model": "zai-coding-plan/glm-5.4",
+      "color": "#cba6f7",
+      "steps": 60,
+      "system": "{file:./prompts/orchestrator.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    // Agents integres sur des modeles peu chers. title/summary : modele GRATUIT de Zen
+    // (aucun cout, mais peut disparaitre du catalogue : repasse sur Go si erreur).
+    "explore": { "model": "opencode-go/minimax-m3.1-flash" },
+    "title": { "model": "opencode/deepseek-v4.1-flash-free" },
+    "summary": { "model": "opencode/deepseek-v4.1-flash-free" }
+  },
+
   "providers": {
-
-    // Ollama local du laptop (Core Ultra 7 258V, 32 Go partages avec l iGPU Arc 140V)
-    "ollama-laptop": {
-      "name": "Ollama laptop",
+    // Ollama = UNIQUEMENT les modeles uncensored (agents local/*).
+    // Tout le code et la doc passent par tes abonnements.
+    // Remplace "desktop" / "laptop" par les noms MagicDNS Tailscale (tailscale status).
+    // La cle (ex. "qwen36-abl") est un alias court ; "modelID" est le vrai tag Ollama.
+    "ollama-desktop": {
+      "name": "Ollama PC fixe (Tailscale)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:11434/v1"
+        "baseURL": "http://desktop:11434/v1"
       },
       "models": {
-        "qwen3.5:9b": {
-          // Modele cree avec ollama/Modelfile.qwen-laptop (voir README)
-          "modelID": "qwen3.5:9b",
-          "name": "Qwen3.5 9B (laptop)",
-          "capabilities": {
-            "tools": true,
-            "input": ["text"],
-            "output": ["text"]
-          },
-          "limit": { "context": 32768, "output": 4096 }
+        "qwen36-abl": {
+          "modelID": "huihui_ai/Qwen3.6-abliterated:35b",
+          "name": "Qwen3.6 35B-A3B abliterated (rapide, outils)",
+          "capabilities": { "tools": true },
+          // Doit correspondre a OLLAMA_CONTEXT_LENGTH cote serveur (voir README)
+          "limit": { "context": 32768, "output": 8192 }
+        },
+        "qwen38-abl": {
+          "modelID": "huihui_ai/Qwen3.8-abliterated:latest",
+          "name": "Qwen3.8 27B abliterated (raisonnement, plus lent)",
+          "capabilities": { "tools": true },
+          "limit": { "context": 32768, "output": 8192 }
         }
       }
     },
-
-    // Ollama du desktop (RTX 5080 16 Go + 64 Go DDR5) joint via Tailscale
-    // Remplace "desktop" par le nom MagicDNS de ta machine (tailscale status)
-    "ollama-desktop": {
-      "name": "Ollama desktop (Tailscale)",
+    "ollama-laptop": {
+      "name": "Ollama laptop (Tailscale)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://cachyos:11434/v1"
+        "baseURL": "http://laptop:11434/v1"
       },
       "models": {
-        "hf.co/unsloth/GLM-4.7-Flash-GGUF:Q8_0": {
-          // Modele cree avec ollama/Modelfile.glm-desktop (voir README)
-          "modelID": "hf.co/unsloth/GLM-4.7-Flash-GGUF:Q8_0",
-          "name": "GLM-4.7-Flash Q8_0 (desktop)",
-          "capabilities": {
-            "tools": true,
-            "input": ["text"],
-            "output": ["text"]
-          },
-          "limit": { "context": 65536, "output": 16384 }
+        // A ADAPTER au tag que tu as vraiment pull sur le laptop (ollama list)
+        "qwen36-abl": {
+          "modelID": "huihui_ai/Qwen3.6-abliterated:35b",
+          "name": "Qwen3.6 35B-A3B abliterated (laptop)",
+          "capabilities": { "tools": true },
+          "limit": { "context": 16384, "output": 4096 }
         }
       }
     }
-  },
-
-  // -------------------------------------------------------------------
-  //  Agents integres : on change juste leur modele.
-  //  Les agents perso (orchestrateur, codeur-local, ...) sont en .md
-  // -------------------------------------------------------------------
-  "agents": {
-    // Codage direct quand tu veux piloter toi-meme (Tab)
-    "build": { "model": "openai/gpt-6.1-sol" },
-
-    // Planification sans edition : Claude via ton abonnement Copilot
-    "plan": { "model": "openai/gpt-6.1-sol" },
-
-    // Recherche dans le code (lecture seule) : modele gratuit Zen, rapide
-    "explore": { "model": "opencode/deepseek-v4.1-flash-free" },
-
-    // Sous-agent generaliste : abonnement ChatGPT
-    "general": { "model": "openai/gpt-6-luna" },
-
-    // Titres de session : gratuit Zen (fiable meme si le laptop n a pas Ollama lance)
-    // Option 100% locale : "ollama-laptop/qwen35-9b"
-    "title": { "model": "opencode/deepseek-v4.1-flash-free" }
-  },
-
-  // -------------------------------------------------------------------
-  //  Permissions globales (la derniere regle qui matche gagne)
-  //  Les agents ajoutent leurs propres regles par-dessus.
-  // -------------------------------------------------------------------
-  "permissions": [
-    { "action": "*", "resource": "*", "effect": "allow" },
-
-    // Shell : on demande par defaut...
-    { "action": "shell", "resource": "*", "effect": "ask" },
-
-    // ...sauf les commandes sans risque du quotidien 42 / dev
-    { "action": "shell", "resource": "ls*", "effect": "allow" },
-    { "action": "shell", "resource": "cat *", "effect": "allow" },
-    { "action": "shell", "resource": "pwd", "effect": "allow" },
-    { "action": "shell", "resource": "git status*", "effect": "allow" },
-    { "action": "shell", "resource": "git diff*", "effect": "allow" },
-    { "action": "shell", "resource": "git log*", "effect": "allow" },
-    { "action": "shell", "resource": "git show*", "effect": "allow" },
-    { "action": "shell", "resource": "make*", "effect": "allow" },
-    { "action": "shell", "resource": "cc *", "effect": "allow" },
-    { "action": "shell", "resource": "norminette*", "effect": "allow" },
-    { "action": "shell", "resource": "valgrind*", "effect": "allow" },
-    { "action": "shell", "resource": "python3 -m pytest*", "effect": "allow" },
-    { "action": "shell", "resource": "npm test*", "effect": "allow" },
-    { "action": "shell", "resource": "npm run lint*", "effect": "allow" },
-    { "action": "shell", "resource": "cargo check*", "effect": "allow" },
-    { "action": "shell", "resource": "cargo test*", "effect": "allow" },
-
-    // Garde-fous
-    { "action": "shell", "resource": "git push*", "effect": "ask" },
-    { "action": "shell", "resource": "rm -rf*", "effect": "deny" },
-    { "action": "shell", "resource": "sudo*", "effect": "deny" },
-
-    // Lecture ou ecriture hors du projet : toujours demander
-    { "action": "external_directory", "resource": "*", "effect": "ask" }
-  ]
+  }
 }

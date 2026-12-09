@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""header42: insère ou met à jour le header 42 d'un fichier.
+
+Même format que le plugin Vim 42Paris/42header (F1 dans Neovim).
+Utilisé par Zed (F1) ; marche aussi en ligne de commande :
+
+    header42 fichier.c [autre.h ...]
+
+Identité : $USER42 / $MAIL42 (sinon $USER et <user>@learner.42.tech).
+"""
+
+import os
+import sys
+import time
+
+LENGTH = 80
+MARGIN = 5
+ASCII_ART = [
+    "        :::      ::::::::",
+    "      :+:      :+:    :+:",
+    "    +:+ +:+         +:+  ",
+    "  +#+  +:+       +#+     ",
+    "+#+#+#+#+#+   +#+        ",
+    "     #+#    #+#          ",
+    "    ###   ########.fr    ",
+]
+
+# Délimiteurs de commentaire par extension / nom de fichier.
+HASH_STYLE = ("#", "#", "*")
+C_STYLE = ("/*", "*/", "*")
+STYLES = {
+    ".c": C_STYLE, ".h": C_STYLE, ".cpp": C_STYLE, ".hpp": C_STYLE,
+    ".cc": C_STYLE, ".tpp": C_STYLE, ".ipp": C_STYLE, ".cxx": C_STYLE,
+    ".js": C_STYLE, ".ts": C_STYLE, ".css": C_STYLE, ".go": C_STYLE,
+    ".rs": C_STYLE, ".java": C_STYLE, ".php": C_STYLE,
+    ".py": HASH_STYLE, ".sh": HASH_STYLE, ".bash": HASH_STYLE,
+    ".zsh": HASH_STYLE, ".fish": HASH_STYLE, ".mk": HASH_STYLE,
+    ".rb": HASH_STYLE, ".pl": HASH_STYLE, ".conf": HASH_STYLE,
+    ".lua": ("--", "--", "-"), ".el": (";", ";", "*"),
+    ".vim": ('"', '"', "*"), ".ml": ("(*", "*)", "*"), ".mli": ("(*", "*)", "*"),
+}
+
+
+def style_for(path):
+    name = os.path.basename(path)
+    if name in ("Makefile", "makefile", "GNUmakefile") or name.startswith("Makefile"):
+        return HASH_STYLE
+    return STYLES.get(os.path.splitext(name)[1].lower(), C_STYLE)
+
+
+def make_header(path, user, mail, created):
+    start, end, fill = style_for(path)
+    now = time.strftime("%Y/%m/%d %H:%M:%S")
+
+    def textline(left, right):
+        left = left[: LENGTH - MARGIN * 2 - len(right)]
+        return (
+            start
+            + " " * (MARGIN - len(start))
+            + left
+            + " " * (LENGTH - MARGIN * 2 - len(left) - len(right))
+            + right
+            + " " * (MARGIN - len(end))
+            + end
+        )
+
+    border = start + " " + fill * (LENGTH - len(start) - len(end) - 2) + " " + end
+    name = os.path.basename(path)
+    return [
+        border,
+        textline("", ""),
+        textline("", ASCII_ART[0]),
+        textline(name, ASCII_ART[1]),
+        textline("", ASCII_ART[2]),
+        textline(f"By: {user} <{mail}>", ASCII_ART[3]),
+        textline("", ASCII_ART[4]),
+        textline(f"Created: {created or now} by {user}", ASCII_ART[5]),
+        textline(f"Updated: {now} by {user}", ASCII_ART[6]),
+        textline("", ""),
+        border,
+    ]
+
+
+def process(path, user, mail):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+    except FileNotFoundError:
+        lines = []
+
+    start = style_for(path)[0]
+    prefix = start + " " * (MARGIN - len(start))
+    has_header = (
+        len(lines) >= 11
+        and lines[7].startswith(prefix + "Created: ")
+        and lines[8].startswith(prefix + "Updated: ")
+    )
+
+    if has_header:
+        # Conserve la date de création, met à jour le nom et la date de modification.
+        created = lines[7][len(prefix) + len("Created: "):][:19]
+        body = lines[11:]
+        header = make_header(path, user, mail, created)
+        action = "mis à jour"
+    else:
+        body = lines
+        header = make_header(path, user, mail, None)
+        if body and body[0].strip():
+            header.append("")
+        action = "ajouté"
+
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(header + body) + "\n")
+    print(f"Header 42 {action} : {path}")
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    user = os.environ.get("USER42") or os.environ.get("USER", "marvin")
+    mail = os.environ.get("MAIL42") or f"{user}@learner.42.tech"
+    for path in sys.argv[1:]:
+        process(path, user, mail)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

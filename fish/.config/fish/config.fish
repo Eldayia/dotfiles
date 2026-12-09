@@ -16,3 +16,10 @@ if status is-interactive
     bind \eg favorites_menu
     bind alt-u 'commandline -a " &| haste"; commandline -f execute'
 end
+
+if status is-interactive
+    atuin init fish | source
+end
+source ~/.config/coach/coach-shell.fish
+source ~/.config/coach/coach-shell.fish
+source ~/.config/coach-shell.fish

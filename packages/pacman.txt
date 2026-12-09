@@ -23,7 +23,6 @@ ccache
 chatgpt-bin
 chess-tui
 cliphist
-code
 cmake
 collision
 cppcheck
@@ -269,6 +268,7 @@ ydotool
 yt-dlp
 zathura
 zathura-pdf-mupdf
+zed
 zellij
 zenity
 zip

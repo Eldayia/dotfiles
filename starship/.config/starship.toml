@@ -1,7 +1,5 @@
-# Starship — reprend la disposition de l'ancien p10k « rainbow » :
-# $fill pousse les modules de droite en bout de première ligne.
-# ligne 1 : OS · dossier · git (gauche) / statut · durée · langages · heure (droite)
-# ligne 2 : symbole de prompt
+# Starship pour fish — palette Catppuccin Mocha et prompt sobre sur deux lignes.
+# Le dossier et Git restent lisibles ; le remplissage sépare le contexte à droite.
 "$schema" = "https://starship.rs/config-schema.json"
 
 palette = "catppuccin_mocha"
@@ -9,15 +7,12 @@ add_newline = true
 command_timeout = 800
 
 format = """
-[](mauve)\
+[╭─](fg:surface2) \
 $os\
-[](bg:lavender fg:mauve)\
 $directory\
-[](fg:lavender bg:surface0)\
 $git_branch\
 $git_state\
 $git_status\
-[](fg:surface0)\
 $fill\
 $status\
 $cmd_duration\
@@ -31,6 +26,7 @@ $c\
 $docker_context\
 $time\
 $line_break\
+[╰─](fg:surface2)\
 $character"""
 
 [fill]
@@ -38,49 +34,43 @@ symbol = " "
 
 [os]
 disabled = false
-style = "bg:mauve fg:crust"
-format = "[ $symbol ]($style)"
+style = "fg:mauve"
+format = "[$symbol]($style) "
 
 [os.symbols]
-Arch = "󰣇"
-Linux = ""
+Arch = "Arch Linux"
+Linux = "Linux"
 
 [directory]
-style = "bold bg:lavender fg:crust"
-format = "[ $path ]($style)[$read_only]($read_only_style)"
-read_only = " 󰌾"
-read_only_style = "bg:lavender fg:red"
+style = "fg:lavender"
+format = "[ $path]($style)[$read_only]($read_only_style) "
+read_only = " "
+read_only_style = "fg:subtext0"
 truncation_length = 3
 truncation_symbol = "…/"
 truncate_to_repo = false
 
-[directory.substitutions]
-"Documents" = "󰈙 "
-"Downloads" = " "
-"Téléchargements" = " "
-"dotfiles" = " dotfiles"
-
 [git_branch]
-symbol = ""
-style = "bg:surface0 fg:green"
-format = "[ $symbol $branch ]($style)"
+symbol = "git "
+style = "fg:green"
+format = "[$symbol$branch]($style) "
 
 [git_state]
-style = "bg:surface0 fg:yellow"
-format = "[\\($state( $progress_current/$progress_total)\\) ]($style)"
+style = "fg:yellow"
+format = "[\\($state( $progress_current/$progress_total)\\)]($style) "
 
 [git_status]
-style = "bg:surface0 fg:peach"
-format = "[($all_status$ahead_behind )]($style)"
+style = "fg:peach"
+format = "[$all_status$ahead_behind]($style) "
 ahead = "⇡${count}"
 behind = "⇣${count}"
 diverged = "⇕⇡${ahead_count}⇣${behind_count}"
-modified = "!${count}"
-staged = "+${count}"
-untracked = "?${count}"
-deleted = "✘${count}"
-stashed = "*${count}"
-conflicted = "~${count}"
+modified = "!${count} "
+staged = "+${count} "
+untracked = "?${count} "
+deleted = "✘${count} "
+stashed = "*${count} "
+conflicted = "~${count} "
 
 [character]
 success_symbol = "[❯](bold green)"
@@ -89,17 +79,17 @@ vimcmd_symbol = "[❮](bold mauve)"
 
 [status]
 disabled = false
-symbol = "✘ "
-style = "fg:red"
+symbol = " "
+style = "bold red"
 format = "[$symbol$status]($style) "
 
 [cmd_duration]
 min_time = 3_000
 style = "fg:yellow"
-format = "[ $duration]($style) "
+format = "[duration $duration]($style) "
 
 [jobs]
-symbol = " "
+symbol = "jobs "
 style = "fg:sky"
 format = "[$symbol$number]($style) "
 
@@ -107,45 +97,45 @@ format = "[$symbol$number]($style) "
 disabled = false
 style = "fg:teal"
 format = "[$symbol$loaded]($style) "
-symbol = "direnv "
+symbol = " env"
 loaded_msg = ""
-unloaded_msg = "✗"
+unloaded_msg = ":off"
 
 [python]
-symbol = " "
+symbol = "py "
 style = "fg:yellow"
-format = "[$symbol($version )(\\($virtualenv\\) )]($style)"
+format = "[$symbol($version )(\\($virtualenv\\) )]($style) "
 
 [nodejs]
-symbol = " "
+symbol = "node "
 style = "fg:green"
-format = "[$symbol($version )]($style)"
+format = "[$symbol($version )]($style) "
 
 [rust]
-symbol = " "
+symbol = "rs "
 style = "fg:peach"
-format = "[$symbol($version )]($style)"
+format = "[$symbol($version )]($style) "
 
 [golang]
-symbol = " "
+symbol = "go "
 style = "fg:sapphire"
-format = "[$symbol($version )]($style)"
+format = "[$symbol($version )]($style) "
 
 [c]
-symbol = " "
+symbol = "C "
 style = "fg:blue"
-format = "[$symbol($version )]($style)"
+format = "[$symbol($version )]($style) "
 
 [docker_context]
-symbol = " "
+symbol = "docker "
 style = "fg:blue"
-format = "[$symbol$context ]($style)"
+format = "[$symbol$context]($style) "
 
 [time]
 disabled = false
-time_format = "%H:%M:%S"
-style = "fg:overlay1"
-format = "[ $time]($style)"
+time_format = "%H:%M"
+style = "fg:subtext0"
+format = "[$time]($style)"
 
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"

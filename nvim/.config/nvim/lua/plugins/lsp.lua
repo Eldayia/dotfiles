@@ -1,7 +1,7 @@
 return {
   {
     "mason-org/mason.nvim",
-    cmd = "Mason",
+    cmd = { "Mason", "MasonInstall", "MasonUpdate", "MasonUninstall", "MasonLog" },
     opts = {
       ui = {
         border = "rounded",
@@ -24,6 +24,9 @@ return {
     },
     config = function()
       local capabilities = require("blink.cmp").get_lsp_capabilities()
+
+      -- Capacités d'autocomplétion pour TOUS les serveurs.
+      vim.lsp.config("*", { capabilities = capabilities })
 
       vim.lsp.config("clangd", {
         capabilities = capabilities,
@@ -63,13 +66,30 @@ return {
       })
 
       require("mason-lspconfig").setup({
-        ensure_installed = { "clangd", "lua_ls" },
+        ensure_installed = {
+          "clangd",
+          "lua_ls",
+          "pyright",
+          "bashls",
+          "jsonls",
+          "html",
+          "cssls",
+          "ts_ls",
+          "marksman",
+        },
         automatic_enable = true,
       })
 
       vim.diagnostic.config({
         virtual_text = { spacing = 4, prefix = "●" },
-        signs = true,
+        signs = {
+          text = {
+            [vim.diagnostic.severity.ERROR] = " ",
+            [vim.diagnostic.severity.WARN] = " ",
+            [vim.diagnostic.severity.INFO] = " ",
+            [vim.diagnostic.severity.HINT] = "󰌵 ",
+          },
+        },
         underline = true,
         update_in_insert = false,
         severity_sort = true,
@@ -101,107 +121,167 @@ return {
           map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, "Next diagnostic")
           map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, "Previous diagnostic")
           map("i", "<C-k>", vim.lsp.buf.signature_help, "Signature help")
+
+          -- Inlay hints (types/paramètres en ligne, comme VSCode).
+          map("n", "<leader>th", function()
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
+          end, "Toggle inlay hints")
         end,
       })
     end,
   },
 
   {
-  "saghen/blink.cmp",
-  version = "1.*",
-  event = "InsertEnter",
-  dependencies = { "rafamadriz/friendly-snippets" },
+    "saghen/blink.cmp",
+    version = "1.*",
+    event = { "InsertEnter", "CmdlineEnter" },
+    dependencies = { "rafamadriz/friendly-snippets" },
 
-  opts = {
-    keymap = {
-      preset = "none",
+    opts = function()
+      -------------------------------------------------------------------------
+      -- Entrée n'accepte une proposition QUE si tu as navigué dedans
+      -- (Ctrl+n / Ctrl+p / flèches). Sinon Entrée = nouvelle ligne.
+      -------------------------------------------------------------------------
+      local navigated = false
+      local group = vim.api.nvim_create_augroup("BlinkExplicitSelect", { clear = true })
+      vim.api.nvim_create_autocmd({ "TextChangedI", "InsertLeave" }, {
+        group = group,
+        callback = function() navigated = false end,
+      })
 
-      -- Afficher manuellement l'autocomplétion
-      ["<C-Space>"] = {
-        "show",
-        "show_documentation",
-        "hide_documentation",
-      },
+      local function nav(direction)
+        return function(cmp)
+          local ok = direction > 0 and cmp.select_next() or cmp.select_prev()
+          if ok then navigated = true end
+          return ok
+        end
+      end
 
-      -- Fermer le menu
-      ["<C-e>"] = { "hide", "fallback" },
+      -------------------------------------------------------------------------
+      -- Tab façon VSCode :
+      --   menu ouvert  -> accepte la proposition (la 1re par défaut)
+      --   snippet actif -> champ suivant
+      --   sinon        -> vraie tabulation (norme 42 OK)
+      -- Si le mot tapé est déjà exactement la proposition (ex: "int"),
+      -- Tab ferme le menu et insère une tabulation (alignement 42).
+      -------------------------------------------------------------------------
+      local function smart_tab(cmp)
+        if not cmp.is_menu_visible() then return end
+        local item = cmp.get_selected_item() or (cmp.get_items() or {})[1]
+        if not item then return end
 
-      -- Naviguer dans les propositions
-      ["<C-n>"] = { "select_next", "fallback" },
-      ["<C-p>"] = { "select_prev", "fallback" },
+        local col = vim.api.nvim_win_get_cursor(0)[2]
+        local word = vim.api.nvim_get_current_line():sub(1, col):match("[%w_]*$") or ""
+        local label = vim.trim(item.filterText or item.label or "")
+        if word ~= "" and label == word then
+          cmp.hide()
+          return false
+        end
+        return cmp.select_and_accept()
+      end
 
-      -- Entrée accepte UNIQUEMENT la proposition sélectionnée.
-      -- Si rien n'est sélectionné, Entrée fait simplement une nouvelle ligne.
-      ["<CR>"] = { "accept", "fallback" },
+      return {
+        keymap = {
+          preset = "none",
 
-      ---------------------------------------------------------------------
-      -- TABULATION NORMALE
-      --
-      -- Très important pour la norme 42 :
-      -- Tab ne touche plus au menu d'autocomplétion.
-      ---------------------------------------------------------------------
-      ["<Tab>"] = { "fallback" },
-      ["<S-Tab>"] = { "fallback" },
-    },
+          ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+          ["<C-e>"] = { "hide", "fallback" },
 
-    appearance = {
-      nerd_font_variant = "mono",
-    },
+          ["<Tab>"] = { smart_tab, "snippet_forward", "fallback" },
+          ["<S-Tab>"] = { "snippet_backward", "fallback" },
 
-    completion = {
-      ---------------------------------------------------------------------
-      -- Ne sélectionne PAS automatiquement la première proposition.
-      ---------------------------------------------------------------------
-      list = {
-        selection = {
-          preselect = false,
-          auto_insert = false,
+          ["<C-n>"] = { nav(1), "fallback" },
+          ["<C-p>"] = { nav(-1), "fallback" },
+          ["<Down>"] = { nav(1), "fallback" },
+          ["<Up>"] = { nav(-1), "fallback" },
+
+          ["<CR>"] = {
+            function(cmp)
+              if navigated and cmp.is_menu_visible() then return cmp.accept() end
+            end,
+            "fallback",
+          },
+          ["<C-y>"] = { "select_and_accept", "fallback" },
+
+          ["<C-b>"] = { "scroll_documentation_up", "fallback" },
+          ["<C-f>"] = { "scroll_documentation_down", "fallback" },
         },
-      },
 
-      menu = {
-        auto_show = true,
-        border = "rounded",
-      },
-
-      documentation = {
-        auto_show = true,
-        auto_show_delay_ms = 300,
-
-        window = {
-          border = "rounded",
+        appearance = {
+          nerd_font_variant = "mono",
         },
-      },
 
-      ghost_text = {
-        enabled = true,
-      },
-    },
+        completion = {
+          trigger = {
+            show_on_keyword = true,
+            show_on_trigger_character = true,
+          },
 
-    signature = {
-      enabled = true,
+          list = {
+            selection = {
+              preselect = true, -- 1re proposition surlignée, comme VSCode
+              auto_insert = false,
+            },
+          },
 
-      window = {
-        border = "rounded",
-      },
-    },
+          accept = {
+            auto_brackets = { enabled = true },
+          },
 
-    sources = {
-      default = {
-        "lsp",
-        "path",
-        "snippets",
-        "buffer",
-      },
-    },
+          menu = {
+            auto_show = true,
+            border = "rounded",
+            scrollbar = false,
+            winhighlight = "Normal:BlinkCmpMenu,FloatBorder:BlinkCmpMenuBorder,CursorLine:BlinkCmpMenuSelection,Search:None",
+            draw = {
+              treesitter = { "lsp" },
+              columns = {
+                { "kind_icon" },
+                { "label", "label_description", gap = 1 },
+                { "kind", "source_name", gap = 1 },
+              },
+              components = {
+                source_name = {
+                  text = function(ctx) return "[" .. ctx.source_name .. "]" end,
+                  highlight = "Comment",
+                },
+              },
+            },
+          },
 
-    fuzzy = {
-      implementation = "prefer_rust_with_warning",
+          documentation = {
+            auto_show = true,
+            auto_show_delay_ms = 200,
+            window = { border = "rounded" },
+          },
+
+          ghost_text = {
+            enabled = true,
+          },
+        },
+
+        signature = {
+          enabled = true,
+          window = { border = "rounded" },
+        },
+
+        sources = {
+          default = { "lsp", "path", "snippets", "buffer" },
+        },
+
+        cmdline = {
+          keymap = { preset = "cmdline" },
+          completion = { menu = { auto_show = true } },
+        },
+
+        fuzzy = {
+          implementation = "prefer_rust_with_warning",
+        },
+      }
+    end,
+
+    opts_extend = {
+      "sources.default",
     },
   },
-
-  opts_extend = {
-    "sources.default",
-  },
-},
 }

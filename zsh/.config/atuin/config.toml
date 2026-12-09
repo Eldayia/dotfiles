@@ -1,4 +1,4 @@
-search_mode = "fuzzy"
+search_mode = "daemon-fuzzy"
 
 filter_mode = "global"
 
@@ -35,3 +35,6 @@ enabled = true
 
 [ai.opening]
 send_last_command = true
+
+[threads]
+enabled = true

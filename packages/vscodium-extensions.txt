@@ -1,0 +1,33 @@
+# Extensions VSCodium (registre Open VSX), installées par scripts/setup-ides.sh.
+# Apparence (Catppuccin, comme Neovim / CLion / Kitty)
+catppuccin.catppuccin-vsc
+catppuccin.catppuccin-vsc-icons
+# Vim + menu Espace façon which-key
+vscodevim.vim
+vspacecode.whichkey
+# C / C++ : clangd, CMake, LLDB (cpptools est propriétaire, absent de VSCodium)
+llvm-vs-code-extensions.vscode-clangd
+ms-vscode.cmake-tools
+vadimcn.vscode-lldb
+# 42
+kube.42header
+MariusvanWijk-JoppeKoers.codam-norminette-3
+# Diagnostics en ligne, Git, projets, TODO
+usernamehw.errorlens
+eamodio.gitlens
+mhutchie.git-graph
+alefragnani.project-manager
+gruntfuggly.todo-tree
+editorconfig.editorconfig
+christian-kohler.path-intellisense
+# Python, Lua, shell, fish, TOML, YAML
+ms-python.python
+ms-python.debugpy
+detachhead.basedpyright
+charliermarsh.ruff
+sumneko.lua
+timonwong.shellcheck
+foxundermoon.shell-format
+bmalehorn.vscode-fish
+tamasfe.even-better-toml
+redhat.vscode-yaml

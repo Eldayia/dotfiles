@@ -81,6 +81,30 @@ return {
           with_expanders = true,
           expander_collapsed = "",
           expander_expanded = "",
+          indent_marker = "│",
+          last_indent_marker = "└",
+        },
+        icon = {
+          folder_closed = "",
+          folder_open = "",
+          folder_empty = "󰜐",
+        },
+        modified = { symbol = "●" },
+        git_status = {
+          symbols = {
+            added = "",
+            modified = "",
+            deleted = "✖",
+            renamed = "󰑕",
+            untracked = "",
+            ignored = "",
+            unstaged = "󰄱",
+            staged = "",
+            conflict = "",
+          },
+        },
+        diagnostics = {
+          symbols = { error = " ", warn = " ", info = " ", hint = "󰌵 " },
         },
       },
     },
@@ -119,10 +143,25 @@ return {
     build = ":TSUpdate",
     config = function()
       local ts = require("nvim-treesitter")
-      ts.install({ "c", "lua", "vim", "vimdoc", "bash", "json", "markdown", "markdown_inline", "python" })
+      ts.install({
+        "c", "cpp", "make", "cmake",
+        "lua", "vim", "vimdoc", "query", "regex",
+        "bash", "fish", "python",
+        "javascript", "typescript", "tsx", "html", "css", "scss",
+        "json", "yaml", "toml",
+        "markdown", "markdown_inline",
+        "go", "rust", "sql",
+        "diff", "gitcommit", "gitignore", "git_rebase", "git_config",
+      })
+
+      -- Coloration Treesitter (+ folds) pour tout langage qui a un parser.
       vim.api.nvim_create_autocmd("FileType", {
-        pattern = { "c", "lua", "vim", "bash", "json", "markdown", "python" },
-        callback = function() pcall(vim.treesitter.start) end,
+        callback = function(args)
+          if pcall(vim.treesitter.start, args.buf) then
+            vim.wo[0][0].foldmethod = "expr"
+            vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+          end
+        end,
       })
     end,
   },
@@ -136,11 +175,11 @@ return {
 
     opts = {
       signs = {
-        add = { text = "+" },
-        change = { text = "~" },
-        delete = { text = "_" },
-        topdelete = { text = "‾" },
-        changedelete = { text = "~" },
+        add = { text = "▎" },
+        change = { text = "▎" },
+        delete = { text = "▁" },
+        topdelete = { text = "▔" },
+        changedelete = { text = "▎" },
         untracked = { text = "┆" },
       },
 

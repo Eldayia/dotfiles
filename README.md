@@ -38,7 +38,7 @@ Modifier le fichier depuis `~/.config` ou depuis le dépôt revient donc à modi
 | **Bureau** | Niri-Spicy, effets de flou, DankMaterialShell, écran de connexion greetd/DMS |
 | **Terminal** | Ghostty, Kitty (secours), Zsh, [Fish](fish/README.md), Oh My Zsh, Starship, complétions, raccourcis et [outils CLI](packages/TUI.md) |
 | **Apparence** | Catppuccin, GTK, Qt, Kvantum, Cava et Fastfetch |
-| **Développement** | Git, GitHub CLI, Neovim, VS Code, CLion, Lazygit, GitFourchette, Lazydocker, Claude Code (agents et commandes) et OpenCode |
+| **Développement** | Git, GitHub CLI, Neovim, [Zed et VSCodium](packages/EDITORS.md), CLion, Lazygit, GitFourchette, Lazydocker, Claude Code (agents et commandes) et OpenCode |
 | **Fichiers** | Nautilus et ses scripts, Yazi, TermSCP, Okular, Glow, aperçus et archives |
 | **Système** | Listes Pacman/AUR, scripts d’installation, scripts personnels (`local-bin`), associations MIME et dossiers XDG |
 | **Divers** | Qalculate, chess-tui, JuhRadial (MX Master) |
@@ -142,7 +142,7 @@ Il traite aussi :
 - Rust stable, uniquement si `rustup` est déjà installé et sans toolchain active ;
 - la base `pkgfile`, si l’outil est disponible ;
 - les plugins Neovim/DMS verrouillés, les widgets et les hooks pre-commit du dépôt ;
-- les extensions VS Code et le plugin Catppuccin de CLion ;
+- les extensions VSCodium et le plugin Catppuccin de CLion ;
 - l’initialisation DMS/Niri, en conservant la configuration Niri déjà présente ;
 - les scripts et préférences Nautilus via `setup-nautilus.sh` ;
 - l’association du service utilisateur DMS à Niri ;
@@ -208,7 +208,7 @@ Tous les exemples se lancent avec **Bash**, même lorsque ton shell habituel est
 | [setup-snapper.sh](scripts/setup-snapper.sh) | Après installation de Snapper, avec sudo | Instantanés racine Btrfs et rétention |
 | [setup-dms-plugins.sh](scripts/setup-dms-plugins.sh) | Restaurer Phone Connect, Intel GPU Monitor et Command Runner | Versions verrouillées, préférences et widgets DMS |
 | [setup-dev-tools.sh](scripts/setup-dev-tools.sh) | Initialiser le dépôt et Neovim | Hooks pre-commit et plugins Neovim manquants |
-| [setup-ides.sh](scripts/setup-ides.sh) | Restaurer VS Code et CLion | Extensions, plugin Catppuccin et configurations Stow |
+| [setup-ides.sh](scripts/setup-ides.sh) | Restaurer VSCodium, Zed et CLion | Extensions, plugin Catppuccin et configurations Stow |
 
 ### Importer une configuration DMS existante
 

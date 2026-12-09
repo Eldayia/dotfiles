@@ -1,0 +1,191 @@
+// Zed : raccourcis repris de ~/.config/nvim (Espace = leader).
+// Les raccourcis Vim natifs de Zed restent actifs (gd, gr, K, ]d, [d, gcc…).
+// Palette : ctrl-shift-p · Liste de tous les raccourcis : Espace ?
+[
+  //--------------------------------------------------------------------------
+  // Partout
+  //--------------------------------------------------------------------------
+  {
+    "bindings": {
+      "ctrl-s": "workspace::Save",
+      "ctrl-\\": "terminal_panel::Toggle",
+      // Débogage, comme nvim-dap et CLion
+      "f5": "debugger::Continue",
+      "shift-f5": "debugger::Stop",
+      "f10": "debugger::StepOver",
+      "f11": "debugger::StepInto",
+      "f12": "debugger::StepOut"
+    }
+  },
+
+  //--------------------------------------------------------------------------
+  // Navigation entre panneaux : Ctrl + h/j/k/l (éditeur, terminal, explorateur)
+  //--------------------------------------------------------------------------
+  {
+    "context": "Terminal || (Editor && vim_mode == normal && !menu) || ProjectPanel || GitPanel || OutlinePanel",
+    "bindings": {
+      "ctrl-h": "workspace::ActivatePaneLeft",
+      "ctrl-j": "workspace::ActivatePaneDown",
+      "ctrl-k": "workspace::ActivatePaneUp",
+      "ctrl-l": "workspace::ActivatePaneRight"
+    }
+  },
+
+  //--------------------------------------------------------------------------
+  // Mode normal et visuel : leader Espace
+  //--------------------------------------------------------------------------
+  {
+    "context": "Editor && (vim_mode == normal || vim_mode == visual) && !menu",
+    "bindings": {
+      // Sauvegarde
+      "ctrl-s": "workspace::Save",
+
+      // Redimensionnement : Alt + h/j/k/l
+      "alt-h": "vim::ResizePaneLeft",
+      "alt-l": "vim::ResizePaneRight",
+      "alt-j": "vim::ResizePaneDown",
+      "alt-k": "vim::ResizePaneUp",
+
+      // Buffers : Shift + h/l
+      "shift-h": "pane::ActivatePreviousItem",
+      "shift-l": "pane::ActivateNextItem",
+
+      // Hunks Git : ]h / [h
+      "] h": "editor::GoToHunk",
+      "[ h": "editor::GoToPreviousHunk",
+
+      // LSP (gd, gD, gi, gr, K sont déjà fournis par Zed)
+      "g T": "editor::GoToTypeDefinition",
+
+      // Explorateur
+      "space e": "workspace::ToggleLeftDock",
+
+      // Recherche (Telescope)
+      "space f f": "file_finder::Toggle",
+      "space f g": "pane::DeploySearch",
+      "space f b": "tab_switcher::Toggle",
+      "space f r": "projects::OpenRecent",
+      "space f k": "zed::OpenKeymap",
+      "space f h": "command_palette::Toggle",
+      "space /": "buffer_search::Deploy",
+
+      // Symboles
+      "space s s": "outline::Toggle",
+      "space s S": "project_symbols::Toggle",
+      "space s o": "outline_panel::ToggleFocus",
+
+      // LSP
+      "space l r": "editor::Rename",
+      "space l a": "editor::ToggleCodeActions",
+      "space l d": "editor::Hover",
+      "space l f": "editor::Format",
+      "space l h": "editor::ToggleInlayHints",
+
+      // Diagnostics (Trouble)
+      "space x x": "diagnostics::Deploy",
+      "space x d": "editor::Hover",
+
+      // Git (gitsigns + lazygit)
+      "space g g": ["task::Spawn", { "task_name": "LazyGit" }],
+      "space g p": "editor::ToggleSelectedDiffHunks",
+      "space g s": "git::StageAndNext",
+      "space g r": "git::Restore",
+      "space g S": "git::StageFile",
+      "space g R": "git::RestoreFile",
+      "space g b": "editor::ToggleGitBlameInline",
+      "space g B": "git::Blame",
+      "space g d": "git::Diff",
+      "space g c": "git::Clone",
+      "space g e": "git_panel::ToggleFocus",
+
+      // Buffers
+      "space b d": "pane::CloseActiveItem",
+      "space b o": "pane::CloseOtherItems",
+      "space b n": "pane::ActivateNextItem",
+      "space b p": "pane::ActivatePreviousItem",
+      "space b s": "tab_switcher::Toggle",
+
+      // Fenêtres
+      "space w v": "pane::SplitRight",
+      "space w s": "pane::SplitDown",
+      "space w q": "pane::CloseAllItems",
+      "space w o": "workspace::CloseInactiveTabsAndPanes",
+      "space w =": "vim::ResetPaneSizes",
+      "space q": "pane::CloseActiveItem",
+      "space shift-q": "zed::Quit",
+
+      // Toggle / terminal
+      "space t t": "terminal_panel::Toggle",
+      "space t n": "editor::ToggleRelativeLineNumbers",
+      "space t l": "editor::ToggleIndentGuides",
+      "space t w": "editor::ToggleSoftWrap",
+
+      // Tâches (Overseer) et tests (Neotest)
+      "space o r": "task::Spawn",
+      "space o t": "task::Rerun",
+      "space u t": "editor::SpawnNearestTask",
+
+      // Débogage
+      "space d u": "debug_panel::ToggleFocus",
+      "space d q": "debugger::Stop",
+      "space d s": "debugger::Start",
+      "f9": "editor::ToggleBreakpoint",
+
+      // 42
+      "f1": ["task::Spawn", { "task_name": "42: header" }],
+      "f2": ["task::Spawn", { "task_name": "42: c_formatter_42" }],
+      "f3": ["task::Spawn", { "task_name": "42: norminette (fichier)" }],
+      "space n": ["task::Spawn", { "task_name": "42: norminette (projet)" }],
+      "space c": ["task::Spawn", { "task_name": "42: compiler le fichier C" }],
+      "space r": ["task::Spawn", { "task_name": "42: exécuter le binaire" }],
+
+      // Aide
+      "space ?": "zed::OpenKeymap"
+    }
+  },
+
+  //--------------------------------------------------------------------------
+  // Mode insertion
+  //--------------------------------------------------------------------------
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {
+      "ctrl-k": "editor::ShowSignatureHelp",
+      "ctrl-space": "editor::ShowCompletions"
+    }
+  },
+
+  //--------------------------------------------------------------------------
+  // Explorateur : mêmes touches que Neo-tree
+  //--------------------------------------------------------------------------
+  {
+    "context": "ProjectPanel && not_editing",
+    "bindings": {
+      "space e": "workspace::ToggleLeftDock",
+      "l": "project_panel::Open",
+      "enter": "project_panel::Open",
+      "h": "project_panel::CollapseSelectedEntry",
+      "v": "project_panel::OpenSplitVertical",
+      "s": "project_panel::OpenSplitHorizontal",
+      "a": "project_panel::NewFile",
+      "shift-a": "project_panel::NewDirectory",
+      "d": "project_panel::Trash",
+      "r": "project_panel::Rename",
+      "c": "project_panel::Copy",
+      "m": "project_panel::Cut",
+      "p": "project_panel::Paste",
+      "shift-r": "project_panel::CollapseAllEntries"
+    }
+  },
+
+  //--------------------------------------------------------------------------
+  // Terminal
+  //--------------------------------------------------------------------------
+  {
+    "context": "Terminal",
+    "bindings": {
+      "ctrl-\\": "terminal_panel::Toggle",
+      "ctrl-shift-t": "workspace::NewTerminal"
+    }
+  }
+]

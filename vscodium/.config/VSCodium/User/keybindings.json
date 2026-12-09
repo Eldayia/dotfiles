@@ -1,0 +1,75 @@
+// VSCodium : raccourcis repris de Neovim, plus quelques réflexes CLion.
+// Le menu Espace (which-key) est défini dans settings.json → whichkey.bindings.
+[
+    //------------------------------------------------------------------------
+    // Navigation entre panneaux : Ctrl + h/j/k/l (éditeur, terminal, explorateur)
+    //------------------------------------------------------------------------
+    { "key": "ctrl+h", "command": "workbench.action.navigateLeft", "when": "!suggestWidgetVisible && !inQuickOpen && !(editorTextFocus && vim.mode == 'Insert')" },
+    { "key": "ctrl+j", "command": "workbench.action.navigateDown", "when": "!suggestWidgetVisible && !inQuickOpen && !(editorTextFocus && vim.mode == 'Insert')" },
+    { "key": "ctrl+k", "command": "workbench.action.navigateUp", "when": "!suggestWidgetVisible && !inQuickOpen && !(editorTextFocus && vim.mode == 'Insert')" },
+    { "key": "ctrl+l", "command": "workbench.action.navigateRight", "when": "!suggestWidgetVisible && !inQuickOpen && !(editorTextFocus && vim.mode == 'Insert')" },
+    // Listes de complétion / Quick Open : Ctrl+j/k comme dans Telescope
+    { "key": "ctrl+j", "command": "selectNextSuggestion", "when": "suggestWidgetVisible" },
+    { "key": "ctrl+k", "command": "selectPrevSuggestion", "when": "suggestWidgetVisible" },
+    { "key": "ctrl+j", "command": "workbench.action.quickOpenSelectNext", "when": "inQuickOpen" },
+    { "key": "ctrl+k", "command": "workbench.action.quickOpenSelectPrevious", "when": "inQuickOpen" },
+    // Insertion : Ctrl+k = aide de signature (lsp.lua)
+    { "key": "ctrl+k", "command": "editor.action.triggerParameterHints", "when": "editorTextFocus && vim.active && vim.mode == 'Insert' && !suggestWidgetVisible" },
+
+    //------------------------------------------------------------------------
+    // Terminal : Ctrl+\ comme toggleterm
+    //------------------------------------------------------------------------
+    { "key": "ctrl+\\", "command": "workbench.action.terminal.toggleTerminal" },
+    { "key": "ctrl+\\", "command": "-workbench.action.splitEditor" },
+
+    //------------------------------------------------------------------------
+    // 42 : F1 header, F2 formateur, F3 Norminette
+    //------------------------------------------------------------------------
+    { "key": "f1", "command": "42header.insertHeader", "when": "editorTextFocus" },
+    { "key": "f1", "command": "-workbench.action.showCommands" },
+    { "key": "f2", "command": "workbench.action.tasks.runTask", "args": "42: c_formatter_42", "when": "editorTextFocus" },
+    { "key": "f2", "command": "-editor.action.rename" },
+    { "key": "f3", "command": "workbench.action.tasks.runTask", "args": "42: norminette (fichier)", "when": "editorTextFocus" },
+    { "key": "f3", "command": "-editor.action.nextMatchFindAction" },
+
+    //------------------------------------------------------------------------
+    // Débogage : F5 / F9 / F10 / F11 / F12 (nvim-dap)
+    //------------------------------------------------------------------------
+    { "key": "f12", "command": "workbench.action.debug.stepOut", "when": "inDebugMode && debugState == 'stopped'" },
+    { "key": "f12", "command": "-editor.action.revealDefinition" },
+    { "key": "shift+f5", "command": "workbench.action.debug.stop", "when": "inDebugMode" },
+
+    //------------------------------------------------------------------------
+    // Réflexes CLion
+    //------------------------------------------------------------------------
+    { "key": "ctrl+shift+a", "command": "workbench.action.showCommands" },
+    { "key": "alt+1", "command": "workbench.action.toggleSidebarVisibility" },
+    { "key": "alt+7", "command": "outline.focus" },
+    { "key": "alt+9", "command": "workbench.view.scm" },
+    { "key": "alt+f12", "command": "workbench.action.terminal.toggleTerminal" },
+    { "key": "ctrl+f9", "command": "workbench.action.tasks.build" },
+    { "key": "shift+f10", "command": "workbench.action.debug.run" },
+    { "key": "shift+f9", "command": "workbench.action.debug.start" },
+    { "key": "ctrl+alt+l", "command": "editor.action.formatDocument", "when": "editorTextFocus" },
+    { "key": "shift+f6", "command": "editor.action.rename", "when": "editorTextFocus" },
+    { "key": "alt+enter", "command": "editor.action.quickFix", "when": "editorTextFocus" },
+    { "key": "ctrl+alt+o", "command": "editor.action.organizeImports", "when": "editorTextFocus" },
+    { "key": "alt+o", "command": "clangd.switchheadersource", "when": "editorTextFocus && (editorLangId == 'c' || editorLangId == 'cpp')" },
+
+    //------------------------------------------------------------------------
+    // Explorateur : mêmes touches que Neo-tree
+    //------------------------------------------------------------------------
+    { "key": "l", "command": "list.select", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "h", "command": "list.collapse", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "v", "command": "explorer.openToSide", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "s", "command": "explorer.openToSide", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "a", "command": "explorer.newFile", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "shift+a", "command": "explorer.newFolder", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "d", "command": "deleteFile", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "r", "command": "renameFile", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "c", "command": "filesExplorer.copy", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "m", "command": "filesExplorer.cut", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "p", "command": "filesExplorer.paste", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "shift+r", "command": "workbench.files.action.refreshFilesExplorer", "when": "explorerViewletFocus && !inputFocus" },
+    { "key": "space e", "command": "workbench.action.toggleSidebarVisibility", "when": "explorerViewletFocus && !inputFocus" }
+]

@@ -1,0 +1,128 @@
+// Tâches utilisateur VSCodium : équivalents des raccourcis 42 de Neovim.
+// Lancer : Espace o r · Relancer : Espace o t
+{
+    "version": "2.0.0",
+    "options": {
+        "shell": { "executable": "/bin/bash", "args": ["-c"] }
+    },
+    "tasks": [
+        {
+            "label": "42: c_formatter_42",
+            "type": "shell",
+            "command": "c_formatter_42 \"${file}\" && norm42 \"${file}\"",
+            "problemMatcher": {
+                "owner": "norminette",
+                "source": "norminette",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+):(\\d+):(\\d+): (?:Error|Notice): (.*)$",
+                    "file": 1, "line": 2, "column": 3, "message": 4
+                }
+            },
+            "presentation": { "reveal": "silent", "clear": true }
+        },
+        {
+            "label": "42: norminette (fichier)",
+            "type": "shell",
+            "command": "norm42 \"${file}\"",
+            "problemMatcher": {
+                "owner": "norminette",
+                "source": "norminette",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+):(\\d+):(\\d+): (?:Error|Notice): (.*)$",
+                    "file": 1, "line": 2, "column": 3, "message": 4
+                }
+            },
+            "presentation": { "reveal": "silent", "clear": true }
+        },
+        {
+            "label": "42: norminette (projet)",
+            "type": "shell",
+            "command": "find . -type f \\( -name '*.c' -o -name '*.h' \\) -not -path './.git/*' -exec norm42 {} +",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": {
+                "owner": "norminette",
+                "source": "norminette",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+):(\\d+):(\\d+): (?:Error|Notice): (.*)$",
+                    "file": 1, "line": 2, "column": 3, "message": 4
+                }
+            },
+            "presentation": { "reveal": "always", "clear": true }
+        },
+        {
+            "label": "42: compiler le fichier C",
+            "type": "shell",
+            "command": "cc -Wall -Wextra -Werror -g -O0 \"${file}\" -o \"/tmp/codium42_${fileBasenameNoExtension}\" && printf '\\n\\033[32mCompilation OK\\033[0m\\n'",
+            "options": { "cwd": "${fileDirname}" },
+            "problemMatcher": {
+                "owner": "cc",
+                "source": "cc",
+                "fileLocation": ["autoDetect", "${workspaceFolder}"],
+                "pattern": {
+                    "regexp": "^(.+?):(\\d+):(\\d+): (?:fatal )?(error|warning|note): (.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            },
+            "presentation": { "reveal": "silent", "clear": true }
+        },
+        {
+            "label": "42: exécuter le binaire",
+            "type": "shell",
+            "command": "\"/tmp/codium42_${fileBasenameNoExtension}\"",
+            "options": { "cwd": "${fileDirname}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "focus": true, "clear": true }
+        },
+        {
+            "label": "make",
+            "type": "shell",
+            "command": "make",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": {
+                "owner": "cc",
+                "source": "cc",
+                "fileLocation": ["autoDetect", "${workspaceFolder}"],
+                "pattern": {
+                    "regexp": "^(.+?):(\\d+):(\\d+): (?:fatal )?(error|warning|note): (.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            },
+            "group": { "kind": "build", "isDefault": true }
+        },
+        {
+            "label": "make re",
+            "type": "shell",
+            "command": "make re",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": {
+                "owner": "cc",
+                "source": "cc",
+                "fileLocation": ["autoDetect", "${workspaceFolder}"],
+                "pattern": {
+                    "regexp": "^(.+?):(\\d+):(\\d+): (?:fatal )?(error|warning|note): (.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            },
+            "group": "build"
+        },
+        {
+            "label": "valgrind (binaire du fichier)",
+            "type": "shell",
+            "command": "valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \"/tmp/codium42_${fileBasenameNoExtension}\"",
+            "options": { "cwd": "${fileDirname}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "focus": true, "clear": true }
+        },
+        {
+            "label": "LazyGit",
+            "type": "shell",
+            "command": "lazygit",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "close": true }
+        }
+    ]
+}

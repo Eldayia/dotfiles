@@ -1,0 +1,36 @@
+// Scénarios de débogage globaux (CodeLLDB, fourni par Zed).
+// F5 : démarrer / continuer · F9 : point d'arrêt · F10/F11/F12 : pas à pas.
+// Pour un projet précis, ajouter un .zed/debug.json avec son exécutable.
+[
+  {
+    "label": "C : fichier courant (cc -g)",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": {
+      "command": "cc",
+      "args": ["-Wall", "-Wextra", "-Werror", "-g", "-O0", "$ZED_FILE", "-o", "/tmp/zed42_$ZED_STEM"],
+      "cwd": "$ZED_DIRNAME"
+    },
+    "program": "/tmp/zed42_$ZED_STEM",
+    "cwd": "$ZED_DIRNAME"
+  },
+  {
+    "label": "Make : ./a.out du projet",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": {
+      "command": "make",
+      "args": ["CFLAGS=-Wall -Wextra -Werror -g -O0"],
+      "cwd": "$ZED_WORKTREE_ROOT"
+    },
+    "program": "$ZED_WORKTREE_ROOT/a.out",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Python : fichier courant",
+    "adapter": "Debugpy",
+    "request": "launch",
+    "program": "$ZED_FILE",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]

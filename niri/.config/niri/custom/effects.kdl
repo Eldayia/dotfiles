@@ -71,12 +71,25 @@ layer-rule {
     }
 }
 
-// Glass effect for Code - OSS. The alternatives also cover upstream VS Code
-// packages that expose a slightly different Wayland application ID.
+// Glass effect for VSCodium. The alternatives cover the application IDs used
+// by the native Wayland and XWayland builds.
 window-rule {
-    match app-id=r#"^(code-oss|code|Code)$"#
+    match app-id=r#"^(codium|VSCodium|vscodium)$"#
 
     opacity 0.93
+
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// Zed: the "Catppuccin Mocha (Blur)" theme already draws a translucent
+// background, so only the blur behind the window is needed.
+window-rule {
+    match app-id=r#"^dev\.zed\.Zed$"#
+
+    draw-border-with-background false
 
     background-effect {
         blur true

@@ -20,6 +20,4 @@ end
 if status is-interactive
     atuin init fish | source
 end
-source ~/.config/coach/coach-shell.fish
-source ~/.config/coach/coach-shell.fish
-source ~/.config/coach-shell.fish
+test -f ~/.config/coach/coach-shell.fish; and source ~/.config/coach/coach-shell.fish

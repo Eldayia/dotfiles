@@ -13,8 +13,6 @@ if status is-interactive
     for config_file in theme aliases functions keybindings tools ai
         source $__fish_config_dir/$config_file.fish
     end
-    bind \eg favorites_menu
-    bind alt-u 'commandline -a " &| haste"; commandline -f execute'
 end
 
 if status is-interactive

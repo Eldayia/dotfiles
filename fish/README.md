@@ -19,7 +19,19 @@ Les alias personnels et les fonctions (`mkcd`, `backup`, `venv`, `va`, `croot`,
 `whichall`, `y`, `zj`, `qsync`, `qserve`, `qdeploy`) sont portés en syntaxe Fish.
 `venv` et `va` chargent `activate.fish`. `reload` relance Fish ; `fishrc` et
 `fishconfig` ouvrent sa configuration. Les alias Git courants sont définis
-explicitement dans `aliases.fish` ; l'ensemble des alias Oh My Zsh n'est pas importé.
+explicitement dans `aliases.d/git.fish` ; l'ensemble des alias Oh My Zsh n'est pas importé.
+
+Organisation (identique côté Zsh, dans `~/.config/zsh`) : `aliases.fish` et
+`functions.fish` ne font que sourcer tous les fichiers de `aliases.d/` et
+`functions.d/`, un fichier par thème (`git`, `files`, `system`, `dev`, `network`,
+`notes`…). Pour ajouter un alias ou une fonction, l'écrire dans le fichier du thème,
+ou créer un nouveau fichier : il est chargé automatiquement. Le dossier `functions/`
+reste l'autoload natif de Fish (un fichier = une fonction), non versionné ici.
+Après l'ajout d'un nouveau dossier, relancer `stow --restow fish`.
+
+Partagé avec Zsh : `sproj`/`proj` stockent le projet courant dans
+`$XDG_STATE_HOME/current-project` (`~/.local/state` par défaut), et le menu des
+favoris (Alt+G) lit `favorites.txt` (une ligne `Libellé | commande`).
 `showpath` affiche le PATH ; `path` conserve son rôle de commande native Fish.
 
 Les outils sont initialisés uniquement lorsqu'ils sont installés : fzf (Ctrl+T,
@@ -53,6 +65,6 @@ son exécution pour restaurer cette préférence. Ghostty détecte le shell util
 Validation :
 
 ```sh
-fish -n ~/dotfiles/fish/.config/fish/*.fish
-fish_indent --check ~/dotfiles/fish/.config/fish/*.fish
+fish -n ~/dotfiles/fish/.config/fish/{,aliases.d/,functions.d/}*.fish
+fish_indent --check ~/dotfiles/fish/.config/fish/{,aliases.d/,functions.d/}*.fish
 ```

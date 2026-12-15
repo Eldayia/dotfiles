@@ -1,4 +1,5 @@
 # Listing (eza)
+alias ls='eza --icons=auto --group-directories-first'
 alias l='eza --icons=always --group-directories-first'
 alias ll='eza -lah --icons=always --git --group-directories-first'
 alias la='eza -a --icons=always --group-directories-first'

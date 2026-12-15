@@ -17,3 +17,7 @@ bind ctrl-space accept-autosuggestion
 # Widgets
 bind \eg favorites_menu # Alt+G : commandes favorites (favorites.txt)
 bind alt-u 'commandline -a " &| haste"; commandline -f execute' # Alt+U : envoie la sortie sur haste
+
+# Complétion (functions.d/completion.fish)
+bind tab __fzf_complete # Tab : menu fzf avec aperçu (Maj+Tab : menu natif)
+bind f1 __tldr_current # F1 : tldr de la commande en cours (Alt+H : manuel, Alt+W : résumé)

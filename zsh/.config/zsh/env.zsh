@@ -95,3 +95,8 @@ export LESSHISTFILE="$XDG_STATE_HOME/less/history"
 
 export CLICOLOR=1
 export COLORTERM=truecolor
+
+# Couleurs de fichiers (ls, eza, complétion zsh/fzf-tab) : vivid, palette Catppuccin Mocha
+if (( $+commands[vivid] )); then
+    export LS_COLORS="$(vivid generate catppuccin-mocha)"
+fi

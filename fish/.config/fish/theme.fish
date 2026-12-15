@@ -22,3 +22,8 @@ set -g fish_pager_color_prefix cba6f7
 set -g fish_pager_color_completion cdd6f4
 set -g fish_pager_color_description 6c7086
 set -g fish_pager_color_selected_background --background=313244
+
+# Couleurs de fichiers (ls, eza, complétions) : vivid, palette Catppuccin Mocha
+if command -q vivid
+    set -gx LS_COLORS (vivid generate catppuccin-mocha)
+end

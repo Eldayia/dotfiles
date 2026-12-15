@@ -9,9 +9,9 @@ icon = "zen-browser"
 actions = { launch = "~/.local/bin/copilot-menu --action 'Zen Browser'" }
 
 [[entries]]
-text = "Ghostty"
-icon = "com.mitchellh.ghostty"
-actions = { launch = "~/.local/bin/copilot-menu --action Ghostty" }
+text = "Kitty"
+icon = "kitty"
+actions = { launch = "~/.local/bin/copilot-menu --action Kitty" }
 
 [[entries]]
 text = "Obsidian"

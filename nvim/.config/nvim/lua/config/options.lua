@@ -23,6 +23,27 @@ opt.signcolumn = "yes"
 
 opt.termguicolors = true
 
+-- Look "IDE"
+opt.laststatus = 3          -- une seule statusline globale
+opt.showmode = false        -- le mode est affiché dans lualine
+opt.pumheight = 12
+opt.pumblend = 0
+opt.smoothscroll = true
+opt.splitkeep = "screen"
+opt.fillchars = {
+  eob = " ",
+  fold = " ",
+  foldopen = "",
+  foldclose = "",
+  foldsep = " ",
+  diff = "╱",
+}
+
+-- Folds (Treesitter) ouverts par défaut
+opt.foldlevel = 99
+opt.foldlevelstart = 99
+opt.foldtext = ""
+
 
 ---------------------------------------------------------------------------
 -- DIAGNOSTICS NEOVIM
@@ -47,7 +68,7 @@ vim.diagnostic.config({
   },
   float = {
     border = "rounded",
-    source = "always",
+    source = true,
     header = "",
     prefix = "",
   },

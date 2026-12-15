@@ -141,3 +141,27 @@ Vérifications utiles :
 La configuration `lua/plugins/workflow.lua` ajoute DAP/LLDB, Conform, Overseer et
 Neotest/pytest. Voir [les raccourcis et prérequis](../../../packages/EXTENSIONS.md).
 F2 et Norminette restent les références pour le formatage C/42.
+
+## Autocomplétion (blink.cmp)
+
+Le menu s'ouvre automatiquement pendant la frappe (LSP, snippets, chemins, buffer).
+
+- `Tab` : accepte la proposition surlignée (la 1re par défaut)
+  - menu fermé → vraie tabulation (norme 42)
+  - mot déjà complet (ex : `int`) → ferme le menu et insère une tabulation
+  - dans un snippet → champ suivant (`Shift+Tab` : précédent)
+- `Ctrl+n` / `Ctrl+p` / flèches : naviguer
+- `Entrée` : accepte seulement si tu as navigué dans le menu, sinon nouvelle ligne
+- `Ctrl+y` : accepter · `Ctrl+e` : fermer · `Ctrl+Space` : ouvrir / doc
+- `Ctrl+b` / `Ctrl+f` : défiler la documentation
+
+## Interface
+
+- Thème Catppuccin Mocha (transparent), statusline Lualine, onglets Bufferline
+- Breadcrumbs en haut des fenêtres (dropbar), contexte de fonction collant
+- Cmdline en popup et notifications (noice + snacks)
+- Guides d'indentation animés, parenthèses arc-en-ciel, couleurs `#hex` affichées
+- `Space th` : afficher/masquer les inlay hints LSP
+- `Space ft` : chercher les TODO/FIXME
+
+LSP installés via Mason : clangd, lua_ls, pyright, bashls, jsonls, html, cssls, ts_ls, marksman.

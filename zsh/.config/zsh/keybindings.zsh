@@ -62,3 +62,15 @@ bindkey '^N' down-history
 # ============================================================
 
 bindkey '^ ' autosuggest-accept
+
+
+# ============================================================
+# WIDGETS (functions.d/widgets.zsh)
+# ============================================================
+
+bindkey '^[g' _favorites_menu
+bindkey '^[u' _haste_execute
+
+# F1 : tldr de la commande en cours (Alt+H : manuel, via run-help)
+bindkey '^[OP' _tldr_current
+bindkey '^[[11~' _tldr_current

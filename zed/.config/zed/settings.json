@@ -1,0 +1,282 @@
+// Zed : environnement aligné sur Neovim (Catppuccin Mocha, Vim, Space leader)
+// et sur CLion (clangd, inlay hints, débogueur LLDB, tâches de build).
+//
+// Raccourcis : keymap.json · Tâches 42 : tasks.json · Débogage : debug.json
+// Valeurs par défaut : palette > « zed: open default settings ».
+{
+  //--------------------------------------------------------------------------
+  // Confidentialité
+  //--------------------------------------------------------------------------
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false,
+    "anthropic_retention": false
+  },
+
+  //--------------------------------------------------------------------------
+  // Extensions installées automatiquement au démarrage
+  //--------------------------------------------------------------------------
+  "auto_install_extensions": {
+    "catppuccin": true,
+    "catppuccin-icons": true,
+    "catppuccin-blur": true,
+    "norminette": true,
+    "neocmake": true,
+    "make": true,
+    "fish": true,
+    "lua": true,
+    "toml": true,
+    "basedpyright": true,
+    "ruff": true,
+    "git-firefly": true
+  },
+
+  //--------------------------------------------------------------------------
+  // Apparence : même thème et mêmes polices que Neovim / Kitty / CLion
+  //--------------------------------------------------------------------------
+  // Variante transparente (fond Mocha à ~84 %, comme Kitty à 0.85) ; le flou
+  // est appliqué par niri (window-rule dev.zed.Zed). Version opaque :
+  // "Catppuccin Mocha". Plus/moins transparent : suffixe " [Light]" / " [Heavy]".
+  "theme": {
+    "mode": "dark",
+    "light": "Catppuccin Latte (Blur)",
+    "dark": "Catppuccin Mocha (Blur)"
+  },
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Catppuccin Latte",
+    "dark": "Catppuccin Mocha"
+  },
+  "buffer_font_family": "JetBrainsMono Nerd Font",
+  "buffer_font_features": { "calt": true, "liga": true },
+  "buffer_font_size": 15,
+  "buffer_line_height": "comfortable",
+  "ui_font_family": "JetBrainsMono Nerd Font",
+  "ui_font_size": 15,
+
+  "title_bar": {
+    "show_branch_name": true,
+    "show_project_items": true,
+    "show_onboarding_banner": false,
+    "show_user_picture": false,
+    "show_sign_in": false
+  },
+  "toolbar": {
+    "breadcrumbs": true,
+    "quick_actions": false
+  },
+  "tab_bar": {
+    "show": true,
+    "show_nav_history_buttons": false
+  },
+  "tabs": {
+    "file_icons": true,
+    "git_status": true,
+    "show_diagnostics": "errors",
+    "close_position": "right"
+  },
+  "scrollbar": {
+    "show": "auto",
+    "git_diff": true,
+    "diagnostics": "all"
+  },
+  "minimap": { "show": "never" },
+
+  //--------------------------------------------------------------------------
+  // Éditeur : équivalents de options.lua
+  //--------------------------------------------------------------------------
+  "relative_line_numbers": "disabled",
+  "current_line_highlight": "all",
+  "cursor_blink": false,
+  "vertical_scroll_margin": 6,
+  "horizontal_scroll_margin": 8,
+  "scroll_beyond_last_line": "one_page",
+  "soft_wrap": "none",
+  "wrap_guides": [80],
+  "show_wrap_guides": true,
+  "preferred_line_length": 80,
+  // Comme `list` + `listchars` dans Neovim.
+  "show_whitespaces": "boundary",
+  "whitespace_map": { "space": "·", "tab": "»" },
+  "indent_guides": {
+    "enabled": true,
+    "coloring": "indent_aware"
+  },
+  "sticky_scroll": { "enabled": true },
+  "gutter": {
+    "line_numbers": true,
+    "runnables": true,
+    "breakpoints": true,
+    "folds": true
+  },
+  "use_smartcase_search": true,
+  "remove_trailing_whitespace_on_save": true,
+  "ensure_final_newline_on_save": true,
+  // Formatage explicite, comme Conform : Espace l f, ou F2 pour C/42.
+  "format_on_save": "off",
+  "autosave": "off",
+  "restore_on_startup": "last_session",
+
+  //--------------------------------------------------------------------------
+  // Vim
+  //--------------------------------------------------------------------------
+  // Raccourcis CLion en base (ctrl/alt/F-keys), Vim par-dessus.
+  "base_keymap": "JetBrains",
+  "vim_mode": true,
+  "vim": {
+    "use_system_clipboard": "always",
+    "use_smartcase_find": true,
+    "toggle_relative_line_numbers": false,
+    "highlight_on_yank_duration": 200,
+    "cursor_shape": {
+      "normal": "block",
+      "insert": "bar",
+      "replace": "underline",
+      "visual": "block"
+    }
+  },
+  // Équivalent de which-key.nvim : popup après Espace.
+  "which_key": {
+    "enabled": true,
+    "delay_ms": 300
+  },
+
+  //--------------------------------------------------------------------------
+  // Panneaux : explorateur à gauche comme Neo-tree, outils à droite comme CLion
+  //--------------------------------------------------------------------------
+  "project_panel": {
+    "dock": "left",
+    "default_width": 280,
+    "hide_gitignore": false,
+    "auto_reveal_entries": true,
+    "git_status": true,
+    "indent_guides": { "show": "always" },
+    "scrollbar": { "show": "never" }
+  },
+  "outline_panel": { "dock": "right" },
+  "git_panel": { "dock": "left" },
+  "collaboration_panel": { "button": false },
+
+  //--------------------------------------------------------------------------
+  // Complétion et LSP : comme blink.cmp + clangd
+  //--------------------------------------------------------------------------
+  "show_completions_on_input": true,
+  "show_completion_documentation": true,
+  "auto_signature_help": true,
+  "show_signature_help_after_edits": true,
+  "hover_popover_delay": 300,
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": true,
+    "show_parameter_hints": true,
+    "show_other_hints": true,
+    "show_background": false,
+    "toggle_on_modifiers_press": { "control": true, "alt": true }
+  },
+  // Diagnostics en fin de ligne, comme virtual_text.
+  "diagnostics": {
+    "include_warnings": true,
+    "inline": {
+      "enabled": true,
+      "padding": 2
+    }
+  },
+
+  "lsp": {
+    "clangd": {
+      "binary": {
+        "path": "/usr/bin/clangd",
+        "arguments": [
+          "--background-index",
+          "--clang-tidy",
+          "--completion-style=detailed",
+          "--function-arg-placeholders",
+          "--header-insertion=iwyu"
+        ]
+      }
+    }
+  },
+
+  "languages": {
+    // Norme 42 : vraies tabulations de 4 colonnes, Norminette + clangd.
+    "C": {
+      "hard_tabs": true,
+      "tab_size": 4,
+      "language_servers": ["clangd", "c-norminette", "..."],
+      "format_on_save": "off"
+    },
+    "C++": {
+      "hard_tabs": true,
+      "tab_size": 4,
+      "format_on_save": "off"
+    },
+    "Makefile": {
+      "hard_tabs": true,
+      "tab_size": 4
+    },
+    "Python": {
+      "language_servers": ["basedpyright", "ruff", "!pyright", "!pylsp", "..."],
+      "formatter": { "language_server": { "name": "ruff" } }
+    },
+    "Lua": {
+      "formatter": {
+        "external": { "command": "stylua", "arguments": ["-"] }
+      }
+    },
+    "Shell Script": {
+      "formatter": {
+        "external": { "command": "shfmt", "arguments": ["-"] }
+      }
+    },
+    "Markdown": {
+      "soft_wrap": "editor_width",
+      "remove_trailing_whitespace_on_save": false
+    }
+  },
+
+  //--------------------------------------------------------------------------
+  // Terminal intégré : comme toggleterm (fish, en bas)
+  //--------------------------------------------------------------------------
+  "terminal": {
+    "shell": { "program": "fish" },
+    "dock": "bottom",
+    "default_height": 320,
+    "font_family": "JetBrainsMono Nerd Font",
+    "font_size": 14,
+    "blinking": "off",
+    // Couleurs du thème telles quelles (sinon Zed modifie les gris de fish).
+    "minimum_contrast": 0,
+    "copy_on_select": false,
+    "working_directory": "current_project_directory",
+    "toolbar": { "breadcrumbs": false }
+  },
+
+  //--------------------------------------------------------------------------
+  // Git
+  //--------------------------------------------------------------------------
+  "git": {
+    "git_gutter": "tracked_files",
+    "inline_blame": {
+      "enabled": false,
+      "delay_ms": 500
+    }
+  },
+
+  //--------------------------------------------------------------------------
+  // Débogueur (CodeLLDB est fourni par Zed)
+  //--------------------------------------------------------------------------
+  "debugger": {
+    "stepping_granularity": "line",
+    "save_breakpoints": true,
+    "dock": "bottom"
+  },
+
+  "file_scan_exclusions": [
+    "**/.git",
+    "**/.cache",
+    "**/__pycache__",
+    "**/.ruff_cache",
+    "**/.pytest_cache",
+    "**/*.o"
+  ]
+}

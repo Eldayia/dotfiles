@@ -1,35 +1,81 @@
 {
   "lockfileVersion": 1,
   "plugins": {
+    "aiOverviewControl": {
+      "repo": "https://github.com/bernardopg/AiOverviewControl",
+      "commit": "fb5f36b2b0104971edf97608edce9b6d6b032855"
+    },
     "commandRunner": {
       "repo": "https://github.com/devnullvoid/dms-command-runner",
-      "commit": "5c2cab404335ceb96c60cf9e97a9682994209cd4"
+      "commit": "ea59490eede60d7dc87697b670f1eccc6ad54593"
+    },
+    "dankChat": {
+      "repo": "https://github.com/coldi1337/DankChat",
+      "commit": "2f28e2bf54ba3f02e10440af8ffc22875e273ed8"
     },
     "dankKDEConnect": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankKDEConnect",
-      "commit": "e774a9756f2a50499c37a5513f28bee4ebe81d73"
+      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
     },
     "dankLauncherKeys": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankLauncherKeys",
-      "commit": "e774a9756f2a50499c37a5513f28bee4ebe81d73"
+      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
+    },
+    "dankPomodoroTimer": {
+      "repo": "https://github.com/duxlabs-dev/dux-plugins",
+      "path": "DankPomodoroTimer",
+      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
     },
     "dankSoftwareDepot": {
       "repo": "https://github.com/vinceecniv/DankSoftwareDepot",
-      "commit": "7de783ef64454f64c0ec9ab747e21644afe67d1b"
+      "commit": "8251f9484872f44505783e78ab7cc244f18d53e9"
+    },
+    "dankscale": {
+      "repo": "https://github.com/dwright134/dms-dankscale",
+      "commit": "fb21277e45a2c77eeb53de48a2008f07ea6892aa"
+    },
+    "displayManager": {
+      "repo": "https://github.com/felri/display-manager-plugin-niri-dank-linux",
+      "commit": "ba8e9418e0393ca3e9bbcda76be044f126cbed14"
+    },
+    "dockerManager": {
+      "repo": "https://github.com/LuckShiba/DmsDockerManager",
+      "commit": "f6f7d94c84510da098980a2bb733137e90f98fd8"
     },
     "emojiLauncher": {
       "repo": "https://github.com/devnullvoid/dms-emoji-launcher",
-      "commit": "8ff394e3ddfcb2fd755ed2e7b4c6f01f3e26e596"
+      "commit": "cd7bbba76c0d9b8da65337de5125659846e1ce5c"
+    },
+    "gbudsWatch": {
+      "repo": "https://github.com/JessVolet/Gbuds-Widget",
+      "commit": "da42dbd48e3923961144b655a56d30521bfcb12d"
     },
     "intelGpuMonitor": {
       "repo": "https://github.com/rdannenbring/dms-intel-gpu-plugin",
       "commit": "38a07800a648542a3b5f687cdd66c745d50078f6"
     },
+    "netStatus": {
+      "repo": "https://github.com/noahm-05/dms-net-status",
+      "commit": "e990f0734c19b8950ee69fc059a3da035aff8a42"
+    },
     "niriDSA": {
       "repo": "https://github.com/jdkamalakar/DMS-Niri_Display_Settings",
-      "commit": "0ac7b6ff093e5f14d2157a2aae463cc338ed97ed"
+      "commit": "2c8347fdee6188775ca74aad6b5bd1b6570bce41"
+    },
+    "protonVPN": {
+      "repo": "https://github.com/JDKamalakar/DMS-Proton_VPN",
+      "commit": "de90639a0095c1b45627239f77176c2af75cc81a"
+    },
+    "systemMonitorPlus": {
+      "repo": "https://github.com/Dadangdut33/dms-plugins",
+      "path": "SystemMonitorPlus",
+      "commit": "63fe6b87c497f1f7c2ea61432716817db1c5c3a4"
+    },
+    "vpnControl": {
+      "repo": "https://github.com/schneipp/dms-plugin-vpn-control",
+      "commit": "f7cfd655ec950a74033e345f1c771d8229e4bf1e"
     }
   }
 }

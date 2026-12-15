@@ -229,8 +229,8 @@ main_menu() {
                 zen
             ;;
 
-        *"Ghostty")
-            run_bg ghostty
+        *"Kitty"|*"Ghostty")
+            run_bg kitty
             ;;
 
         *"Obsidian")
@@ -239,7 +239,7 @@ main_menu() {
             ;;
 
         *"Neovim")
-            run_bg ghostty -e nvim
+            run_bg kitty -e nvim
             ;;
 
         *"Vesktop")
@@ -254,7 +254,7 @@ main_menu() {
             ;;
 
         *"Yazi")
-            run_bg ghostty -e yazi
+            run_bg kitty -e yazi
             ;;
 
         *"Toutes les applications")

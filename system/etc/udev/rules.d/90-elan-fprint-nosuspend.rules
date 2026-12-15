@@ -1,0 +1,4 @@
+# Lecteur d'empreintes ELAN (Acer Swift SF14-51) : désactive l'autosuspend USB.
+# Avec power/control=auto, le capteur se déconnecte parfois du bus au premier
+# login après un démarrage à froid, et pam_fprintd échoue au greeter.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="04f3", ATTR{idProduct}=="0c9c", ATTR{power/control}="on"

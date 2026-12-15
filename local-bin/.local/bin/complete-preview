@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# Aperçu des menus de complétion fzf (Tab dans fish, fzf-tab dans zsh).
+#
+#   complete-preview [--path CHEMIN] CANDIDAT [MOTS PRÉCÉDENTS…]
+#
+#   dossier  → arborescence (eza)
+#   fichier  → contenu (bat)
+#   option   → passage de la page de manuel qui la documente
+#   commande → aide-mémoire tldr (sinon résumé du manuel)
+#   sous-commande (git checkout…) → tldr / manuel de « git-checkout »
+#
+# N'exécute jamais la commande complétée (pas de « --help ») : seulement man et tldr.
+
+set -u
+shopt -s extglob
+
+path=''
+if [[ ${1-} == --path ]]; then
+    path=${2-}
+    shift 2
+fi
+candidate=${1-}
+shift || true
+words=("$@")
+
+[[ -n $path ]] || path=$candidate
+case $path in
+    '~') path=$HOME ;;
+    '~/'*) path=$HOME/${path#'~/'} ;;
+esac
+
+width=${FZF_PREVIEW_COLUMNS:-80}
+
+if [[ -d $path ]]; then
+    exec eza --tree --level=2 --all --color=always --icons=always -- "$path" 2>/dev/null
+elif [[ -f $path ]]; then
+    exec bat --color=always --style=numbers --line-range=:200 -- "$path" 2>/dev/null
+fi
+
+# Page de manuel la plus précise : « cmd-souscommande » puis « cmd »
+manpage() {
+    local page
+    for page in "$@"; do
+        [[ -n $page ]] && man -w -- "$page" &>/dev/null && { printf '%s' "$page"; return 0; }
+    done
+    return 1
+}
+
+render_man() {
+    MANWIDTH=$width GROFF_NO_SGR=1 MANPAGER=cat PAGER=cat man -- "$1" 2>/dev/null | col -bx
+}
+
+tldr_page() {
+    command -v tldr &>/dev/null || return 1
+    tldr --quiet --color always -- "$1" 2>/dev/null
+}
+
+# Alias → vraie commande (table exportée par les shells : « nom=commande » par ligne)
+resolve() {
+    local line
+    while IFS= read -r line; do
+        [[ ${line%%=*} == "$1" ]] && { printf '%s' "${line#*=}"; return; }
+    done <<<"${COMPLETE_PREVIEW_ALIASES-}"
+    printf '%s' "$1"
+}
+
+# sudo/doas/env : l'aide utile est celle de la commande qui suit
+while ((${#words[@]} >= 2)) && [[ ${words[0]} == @(sudo|doas|env|command|builtin|exec|time) ]]; do
+    words=("${words[@]:1}")
+done
+
+cmd=$(resolve "${words[0]-}")
+sub=''
+if ((${#words[@]} >= 2)) && [[ ${words[1]} != -* ]]; then
+    sub=${words[1]}
+fi
+
+# --- Commande (premier mot) ----------------------------------------------------
+if [[ -z $cmd ]]; then
+    tldr_page "$candidate" && exit 0
+    page=$(manpage "$candidate") && render_man "$page" | sed -n '/^NAME/,/^[A-Z]/p;/^NOM/,/^[A-Z]/p' | head -20 && exit 0
+    whatis -- "$candidate" 2>/dev/null
+    exit 0
+fi
+
+# --- Option ----------------------------------------------------------------------
+if [[ $candidate == -* ]]; then
+    option=${candidate%%=*}
+    page=$(manpage ${sub:+"$cmd-$sub"} "$cmd") || exit 0
+    render_man "$page" | awk -v opt="$option" '
+        function indent(s) { match(s, /^ */); return RLENGTH }
+        function matches(l,   c) {
+            if (substr(l, 1, length(opt)) != opt) return 0
+            c = substr(l, length(opt) + 1, 1)
+            return c == "" || c == " " || c == "=" || c == "," || c == "[" || c == "<"
+        }
+        !found {
+            l = $0
+            sub(/^ +/, "", l)
+            if (l !~ /^-/) next
+            while (1) {
+                if (matches(l)) { found = 1; base = indent($0); print; n = 1; next }
+                if (l ~ /^-[^ ,]+, */) sub(/^-[^ ,]+, */, "", l)
+                else next
+            }
+        }
+        found {
+            if ($0 ~ /^ *$/) { print; next }
+            if (indent($0) <= base) exit
+            print
+            if (++n > 40) exit
+        }'
+    exit 0
+fi
+
+# --- Sous-commande (git checkout, docker run, systemctl status…) ---------------
+if ((${#words[@]} == 1)); then
+    tldr_page "$cmd-$candidate" && exit 0
+    page=$(manpage "$cmd-$candidate") && render_man "$page" | head -40
+fi
+exit 0

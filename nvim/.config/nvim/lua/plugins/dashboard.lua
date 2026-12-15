@@ -5,6 +5,20 @@ return {
     lazy = false,
 
     opts = {
+      bigfile = { enabled = true },
+      quickfile = { enabled = true },
+      notifier = { enabled = true, timeout = 3000, style = "compact" },
+      input = { enabled = true },
+      words = { enabled = true },
+      indent = {
+        enabled = true,
+        indent = { char = "│", only_scope = false },
+        scope = { enabled = true, char = "│", underline = false },
+        animate = { enabled = true, style = "out", duration = { step = 15, total = 250 } },
+      },
+      styles = {
+        notification = { wo = { wrap = true } },
+      },
       dashboard = {
         preset = {
           header = [[

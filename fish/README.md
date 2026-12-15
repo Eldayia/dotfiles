@@ -39,6 +39,15 @@ Alt+C, Ctrl+R en l'absence d'Atuin), Atuin (Ctrl+R), zoxide (`z`, `zi`), direnv,
 mise, navi (Ctrl+G), television (Alt+T) et Starship (configuration partagée).
 Les flèches recherchent dans l'historique ; Ctrl+Espace accepte une suggestion.
 
+Complétion (identique dans Zsh via fzf-tab) : Tab ouvre les propositions dans un
+menu fzf, avec icônes et couleurs eza pour les fichiers et un aperçu à droite
+(`~/.local/bin/complete-preview`) : passage du manuel pour une option, tldr pour
+une commande, contenu d'un fichier, arborescence d'un dossier. Taper filtre aussi
+dans les descriptions (`tar -<Tab>` puis `extract`). Maj+Tab garde le menu natif.
+F1 affiche l'aide-mémoire tldr de la commande en cours (Alt+H : manuel).
+Les couleurs de fichiers viennent de vivid (`LS_COLORS`, Catppuccin Mocha).
+Paquets : `tealdeer` (puis `tldr --update`) et `vivid`.
+
 La complétion de `42ex` propose ses sous-commandes, options et exercices, ainsi
 que les niveaux, dépôts et identifiants lus dans son index local existant
 (`$XDG_CACHE_HOME/42ex/index-v2.json`). Elle nécessite `jq` et ne reconstruit pas

@@ -32,3 +32,20 @@ _haste_execute() {
     zle accept-line
 }
 zle -N _haste_execute
+
+# F1 : aide-mémoire tldr de la commande en cours (sous-commande d'abord),
+# affiché au-dessus du prompt sans perdre la ligne.
+_tldr_current() {
+    local -a w=(${(z)BUFFER})
+    (( ${#w} )) || return
+    zle -I
+    print
+    if (( ! $+commands[tldr] )); then
+        print 'tldr absent : sudo pacman -S tealdeer && tldr --update'
+    elif (( ${#w} >= 2 )) && [[ ${w[2]} != -* ]] && tldr --quiet --color always -- "${w[1]}-${w[2]}" 2>/dev/null; then
+        :
+    elif ! tldr --quiet --color always -- "${w[1]}" 2>/dev/null; then
+        whatis -- "${w[1]}" 2>/dev/null || print "Pas de page tldr pour ${w[1]} (Alt+H : manuel)"
+    fi
+}
+zle -N _tldr_current

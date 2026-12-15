@@ -238,3 +238,7 @@ fi
 
 eval "$(atuin init zsh)"
 source ~/.config/coach-shell.zsh
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/eldayia/.local/bin:$PATH"

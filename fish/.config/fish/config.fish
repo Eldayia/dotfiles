@@ -19,3 +19,7 @@ if status is-interactive
     atuin init fish | source
 end
 test -f ~/.config/coach/coach-shell.fish; and source ~/.config/coach/coach-shell.fish
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/eldayia/.local/bin" $PATH

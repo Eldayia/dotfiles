@@ -62,3 +62,11 @@ bindkey '^N' down-history
 # ============================================================
 
 bindkey '^ ' autosuggest-accept
+
+
+# ============================================================
+# WIDGETS (functions.d/widgets.zsh)
+# ============================================================
+
+bindkey '^[g' _favorites_menu
+bindkey '^[u' _haste_execute

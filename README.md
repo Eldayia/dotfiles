@@ -4,7 +4,7 @@
 
 **Un environnement Arch Linux, du premier terminal au bureau.**
 
-`Arch Linux` · `Niri-Spicy` · `DankMaterialShell` · `Ghostty` · `Zsh` · `Catppuccin`
+`Arch Linux` · `Niri-Spicy` · `DankMaterialShell` · `Ghostty` · `Fish` · `Catppuccin`
 
 Configurations personnelles, logiciels et scripts de mise en place,
 réunis dans un dépôt et déployés avec **GNU Stow**.
@@ -36,11 +36,12 @@ Modifier le fichier depuis `~/.config` ou depuis le dépôt revient donc à modi
 | Ensemble | Contenu |
 | :--- | :--- |
 | **Bureau** | Niri-Spicy, effets de flou, DankMaterialShell, écran de connexion greetd/DMS |
-| **Terminal** | Ghostty, Kitty (secours), Zsh, Oh My Zsh, Starship, complétions, raccourcis et [outils CLI](packages/TUI.md) |
+| **Terminal** | Ghostty, Kitty (secours), Zsh, [Fish](fish/README.md), Oh My Zsh, Starship, complétions, raccourcis et [outils CLI](packages/TUI.md) |
 | **Apparence** | Catppuccin, GTK, Qt, Kvantum, Cava et Fastfetch |
-| **Développement** | Git, Neovim, VS Code, CLion, Lazygit, GitFourchette et Lazydocker |
-| **Fichiers** | Nautilus et ses scripts, Yazi, TermSCP, aperçus et archives |
-| **Système** | Listes Pacman/AUR et scripts d’installation |
+| **Développement** | Git, GitHub CLI, Neovim, [Zed et VSCodium](packages/EDITORS.md), CLion, Lazygit, GitFourchette, Lazydocker, Claude Code (agents et commandes) et OpenCode |
+| **Fichiers** | Nautilus et ses scripts, Yazi, TermSCP, Okular, Glow, aperçus et archives |
+| **Système** | Listes Pacman/AUR, scripts d’installation, scripts personnels (`local-bin`), associations MIME et dossiers XDG |
+| **Divers** | Qalculate, chess-tui, JuhRadial (MX Master) |
 
 ## 🚀 Installer son environnement
 
@@ -105,7 +106,7 @@ Le script :
 2. lance `sudo pacman -Syu`, puis installe les paquets de `pacman.txt` ;
 3. compile et installe `paru` s’il est absent ;
 4. installe `niri-spicy-git` et vérifie qu’il fournit la dépendance `niri` ;
-5. installe `dms-shell-niri`, puis le reste de `aur.txt` ;
+5. installe `dux-shell` (DMS, renommé depuis `dms-shell-niri`), puis le reste de `aur.txt` ;
 6. active et démarre NetworkManager, Bluetooth, `power-profiles-daemon`, smartd et Ollama ;
 7. installe le remappage keyd de Super gauche (`system/etc/keyd`) et active keyd ;
 8. active `fstrim.timer` pour les démarrages suivants et crée les dossiers XDG.
@@ -134,14 +135,14 @@ Cette étape permet notamment à `setup-user.sh` de trouver la configuration Nir
 bash scripts/setup-user.sh
 ```
 
-Le script prépare les dossiers utilisateur, installe **Oh My Zsh** et **fzf-tab**, prépare bat, tealdeer et pueue, puis déploie les configurations avec Stow. Il définit Zsh comme shell par défaut si nécessaire.
+Le script prépare les dossiers utilisateur, installe **Oh My Zsh** et **fzf-tab**, prépare bat, puis déploie les configurations avec Stow. Il définit Fish comme shell par défaut si nécessaire (Zsh reste configuré).
 
 Il traite aussi :
 
 - Rust stable, uniquement si `rustup` est déjà installé et sans toolchain active ;
 - la base `pkgfile`, si l’outil est disponible ;
 - les plugins Neovim/DMS verrouillés, les widgets et les hooks pre-commit du dépôt ;
-- les extensions VS Code et le plugin Catppuccin de CLion ;
+- les extensions VSCodium et le plugin Catppuccin de CLion ;
 - l’initialisation DMS/Niri, en conservant la configuration Niri déjà présente ;
 - les scripts et préférences Nautilus via `setup-nautilus.sh` ;
 - l’association du service utilisateur DMS à Niri ;
@@ -149,7 +150,7 @@ Il traite aussi :
 - l’ajout de l’utilisateur au groupe `docker`, si ce groupe existe ;
 - la validation de Zsh et de Niri.
 
-Lance cette étape depuis une vraie connexion utilisateur pour disposer du gestionnaire de services utilisateur et de D-Bus. **Déconnecte-toi puis reconnecte-toi** pour appliquer le shell, les variables de session et l’appartenance aux groupes. `exec zsh` recharge seulement le shell courant.
+Lance cette étape depuis une vraie connexion utilisateur pour disposer du gestionnaire de services utilisateur et de D-Bus. **Déconnecte-toi puis reconnecte-toi** pour appliquer le shell, les variables de session et l’appartenance aux groupes. `exec fish` recharge seulement le shell courant.
 
 ### 6 · Tester Niri avant l’écran de connexion
 
@@ -194,7 +195,7 @@ Consulte [les limites et la rétention](packages/EXTENSIONS.md) avant une restau
 
 ## 🛠 Les scripts du dépôt
 
-Tous les exemples se lancent avec **Bash**, même lorsque ton shell habituel est Zsh.
+Tous les exemples se lancent avec **Bash**, même lorsque ton shell habituel est Fish.
 
 | Script | Quand l’utiliser | Action principale |
 | :--- | :--- | :--- |
@@ -207,7 +208,7 @@ Tous les exemples se lancent avec **Bash**, même lorsque ton shell habituel est
 | [setup-snapper.sh](scripts/setup-snapper.sh) | Après installation de Snapper, avec sudo | Instantanés racine Btrfs et rétention |
 | [setup-dms-plugins.sh](scripts/setup-dms-plugins.sh) | Restaurer Phone Connect, Intel GPU Monitor et Command Runner | Versions verrouillées, préférences et widgets DMS |
 | [setup-dev-tools.sh](scripts/setup-dev-tools.sh) | Initialiser le dépôt et Neovim | Hooks pre-commit et plugins Neovim manquants |
-| [setup-ides.sh](scripts/setup-ides.sh) | Restaurer VS Code et CLion | Extensions, plugin Catppuccin et configurations Stow |
+| [setup-ides.sh](scripts/setup-ides.sh) | Restaurer VSCodium, Zed et CLion | Extensions, plugin Catppuccin et configurations Stow |
 
 ### Importer une configuration DMS existante
 

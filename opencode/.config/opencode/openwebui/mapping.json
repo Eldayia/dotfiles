@@ -1,0 +1,47 @@
+{
+  "_lisezmoi": [
+    "Correspondance : modele OpenCode -> ID du modele de base tel qu'Open WebUI le voit.",
+    "null = l'agent n'est pas exporte.",
+    "Les modeles Ollama (ollama-desktop / ollama-laptop) sont resolus automatiquement via modelID dans opencode.jsonc.",
+    "OpenCode Go : ajoute https://opencode.ai/inference/go/v1 comme connexion OpenAI dans Open WebUI (cle API du console Go). Si tu mets un 'Prefix ID' sur la connexion, ajoute-le ici.",
+    "Z.ai Coding Plan, ChatGPT, Claude Agent, Copilot : laisses a null. Ces abonnements sont prevus pour des outils de code ; verifie leurs conditions avant de les brancher ailleurs.",
+    "Pour voir les IDs disponibles : python3 scripts/to-openwebui.py --list-base http://ton-openwebui:8080"
+  ],
+  "base_models": {
+    "opencode-go/kimi-k3.1-pro": "kimi-k3.1-pro",
+    "opencode-go/qwen3.8-max": "qwen3.8-max",
+    "opencode-go/qwen3.8-flash": "qwen3.8-flash",
+    "opencode-go/deepseek-v4-pro": "deepseek-v4-pro",
+    "opencode-go/glm-5.3": "glm-5.3",
+    "opencode-go/glm-5.3-flash": "glm-5.3-flash",
+    "opencode-go/minimax-m3.1-flash": "minimax-m3.1-flash",
+    "zai-coding-plan/glm-5.3": null,
+    "openai/gpt-6.1-sol": null,
+    "claude-agent/opus": null,
+    "zai-coding-plan/glm-5.3-flash": null,
+    "zai-coding-plan/glm-5.4": null
+  },
+  "_agent_overrides": "Force un modele de base pour un agent precis (prioritaire sur base_models). Utile pour garder dans Open WebUI un agent dont le modele OpenCode est a null.",
+  "agent_overrides": {
+    "42/tuteur": "kimi-k3.1-pro",
+    "gamedev": "glm-5.3",
+    "ft-journey": "glm-5.3",
+    "git": "glm-5.3-flash",
+    "documentation": "glm-5.3-flash",
+    "42/norme": "glm-5.3"
+  },
+  "skip_agents": [
+    "orchestrator",
+    "orchestrator-zai",
+    "developer",
+    "escalation-gpt",
+    "escalation-claude",
+    "local/uncensored-laptop"
+  ],
+  "router": {
+    "enabled": true,
+    "id": "oc-aiguilleur",
+    "name": "Aiguilleur",
+    "base_model": "minimax-m3.1-flash"
+  }
+}

@@ -106,12 +106,19 @@ zstyle ':fzf-tab:complete:cd:*' fzf-preview \
 
 
 # ------------------------------------------------------------
-# Generic previews
+# Generic previews (complete-preview, partagé avec fish)
+#
+# Option → passage du manuel, commande → tldr, fichier → bat,
+# dossier → eza. Voir ~/.local/bin/complete-preview.
 # ------------------------------------------------------------
 
 zstyle ':fzf-tab:complete:*:*' fzf-preview \
-    'if [[ -d "$realpath" ]]; then
-        eza --tree --level=2 --all --color=always --icons=always "$realpath" 2>/dev/null
-     elif [[ -f "$realpath" ]]; then
-        bat --color=always --style=numbers --line-range=:200 "$realpath" 2>/dev/null
-     fi'
+    'local -a extra
+     [[ -n "$realpath" ]] && extra=(--path "$realpath")
+     complete-preview "${extra[@]}" "$word" "${(@)words[1,-2]}"'
+
+zstyle ':fzf-tab:complete:*:*' fzf-flags \
+    --height=70% \
+    --layout=reverse \
+    --border \
+    --preview-window='right,55%,wrap,<70(down,45%,wrap)'

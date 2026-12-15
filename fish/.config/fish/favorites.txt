@@ -1,0 +1,8 @@
+Projet actuel | proj
+Definir projet | sproj
+Compiler C | cc -Wall -Wextra -Werror *.c
+Norminette | norminette
+Git status | git status
+Lazygit | lazygit
+Liste des fichiers | ls -la
+Docker | docker ps

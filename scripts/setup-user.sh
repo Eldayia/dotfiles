@@ -47,7 +47,8 @@ mkdir -p \
     "$HOME/.cache/zsh" \
     "$HOME/.local/bin" \
     "$HOME/.local/state/zsh" \
-    "$HOME/.local/state/less"
+    "$HOME/.local/state/less" \
+    "$HOME/Projects"
 
 
 # ============================================================
@@ -93,6 +94,28 @@ fi
 
 
 # ============================================================
+# POWERLEVEL10K (thème Zsh, configuré par zsh/.p10k.zsh)
+# ============================================================
+
+section "Powerlevel10k"
+
+P10K="$ZSH_CUSTOM/themes/powerlevel10k"
+
+if [[ ! -d "$P10K" ]]; then
+
+    git clone \
+        --depth=1 \
+        https://github.com/romkatv/powerlevel10k.git \
+        "$P10K"
+
+else
+
+    echo "Powerlevel10k déjà installé."
+
+fi
+
+
+# ============================================================
 # STOW : ZSH + ENVIRONMENT
 # ============================================================
 
@@ -128,29 +151,29 @@ fi
 # DEFAULT SHELL
 # ============================================================
 
-section "Shell Zsh"
+section "Shell Fish"
 
-if command_exists zsh; then
+if command_exists fish; then
 
-    ZSH_BIN="$(command -v zsh)"
+    FISH_BIN="$(command -v fish)"
 
     CURRENT_SHELL="$(getent passwd "$USER" | cut -d: -f7)"
 
-    if [[ "$CURRENT_SHELL" != "$ZSH_BIN" ]]; then
+    if [[ "$CURRENT_SHELL" != "$FISH_BIN" ]]; then
 
-        echo "Définition de $ZSH_BIN comme shell par défaut..."
+        echo "Définition de $FISH_BIN comme shell par défaut..."
 
-        chsh -s "$ZSH_BIN"
+        chsh -s "$FISH_BIN"
 
     else
 
-        echo "Zsh est déjà le shell par défaut."
+        echo "Fish est déjà le shell par défaut."
 
     fi
 
 else
 
-    echo "ERREUR : zsh introuvable."
+    echo "ERREUR : fish introuvable."
 
     exit 1
 
@@ -232,13 +255,13 @@ if command_exists dms; then
 
         dms setup headless \
             --compositor niri \
-            --terminal ghostty
+            --terminal kitty
 
     else
 
         dms setup headless \
             --compositor niri \
-            --terminal ghostty \
+            --terminal kitty \
             --skip-existing
 
     fi
@@ -487,12 +510,12 @@ echo
 
 echo "Shell :"
 echo
-echo "  $ZSH_BIN"
+echo "  $FISH_BIN"
 echo
 
-echo "Tu peux recharger Zsh avec :"
+echo "Tu peux recharger Fish avec :"
 echo
-echo "  exec zsh"
+echo "  exec fish"
 echo
 
 echo "Pour tester Niri depuis un TTY :"

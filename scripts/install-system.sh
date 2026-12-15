@@ -137,6 +137,20 @@ sudo keyd reload
 
 echo
 echo "======================================"
+echo " Lecteur d'empreintes : pas d'autosuspend"
+echo "======================================"
+
+# Le capteur ELAN décroche parfois de l'USB au premier login sinon.
+sudo install -Dm644 \
+    "$ROOT/system/etc/udev/rules.d/90-elan-fprint-nosuspend.rules" \
+    /etc/udev/rules.d/90-elan-fprint-nosuspend.rules
+
+sudo udevadm control --reload
+sudo udevadm trigger --subsystem-match=usb --action=add
+
+
+echo
+echo "======================================"
 echo " Dossiers utilisateur"
 echo "======================================"
 

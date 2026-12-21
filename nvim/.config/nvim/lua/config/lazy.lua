@@ -1,14 +1,22 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
 if not vim.uv.fs_stat(lazypath) then
-  vim.fn.system({
+  local lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json"
+  local lock = vim.json.decode(table.concat(vim.fn.readfile(lockfile), "\n"))
+  local output = vim.fn.system({
     "git",
     "clone",
     "--filter=blob:none",
     "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable",
     lazypath,
   })
+  if vim.v.shell_error ~= 0 then
+    error(output)
+  end
+  output = vim.fn.system({ "git", "-C", lazypath, "checkout", "--detach", lock["lazy.nvim"].commit })
+  if vim.v.shell_error ~= 0 then
+    error(output)
+  end
 end
 
 vim.opt.rtp:prepend(lazypath)
@@ -18,4 +26,5 @@ require("lazy").setup({
 }, {
   checker = { enabled = false },
   change_detection = { notify = false },
+  rocks = { enabled = false },
 })

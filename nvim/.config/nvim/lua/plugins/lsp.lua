@@ -30,12 +30,16 @@ return {
 
       vim.lsp.config("clangd", {
         capabilities = capabilities,
+        before_init = function(params)
+          -- Use the standard LSP position encodings with clangd.
+          params.capabilities.offsetEncoding = nil
+        end,
         cmd = {
           "clangd",
           "--background-index",
           "--clang-tidy",
           "--completion-style=detailed",
-          "--function-arg-placeholders",
+          "--function-arg-placeholders=1",
           "--header-insertion=iwyu",
         },
         filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },

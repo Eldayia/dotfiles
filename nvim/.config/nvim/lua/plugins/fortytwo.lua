@@ -30,6 +30,8 @@ return {
   ---------------------------------------------------------------------------
   {
     "nvim-lua/plenary.nvim",
+    event = { "BufReadPost *.c", "BufReadPost *.h" },
+    cmd = "Norminette",
 
     config = function()
       local namespace = vim.api.nvim_create_namespace("norminette")
@@ -226,7 +228,7 @@ return {
       end
 
       vim.api.nvim_create_user_command("Norminette", function()
-        run_norminette(0, true, true)
+        run_norminette(vim.api.nvim_get_current_buf(), true, true)
       end, {
         desc = "Run Norminette on current file",
       })

@@ -40,7 +40,8 @@ Modifier le fichier depuis `~/.config` ou depuis le dépôt revient donc à modi
 | **Apparence** | Catppuccin, GTK, Qt, Kvantum, Cava et Fastfetch |
 | **Développement** | Git, GitHub CLI, Neovim, [Zed et VSCodium](packages/EDITORS.md), CLion, Lazygit, GitFourchette, Lazydocker, Claude Code (agents et commandes) et OpenCode |
 | **Fichiers** | Nautilus et ses scripts, Yazi, TermSCP, Okular, Glow, aperçus et archives |
-| **Système** | Listes Pacman/AUR, scripts d’installation, scripts personnels (`local-bin`), associations MIME et dossiers XDG |
+| **Système** | Listes Pacman/AUR, scripts d’installation et de diagnostic, associations MIME, dossiers XDG, keyd, udev et Snapper |
+| **Scripts perso** | `local-bin` : outils 42 (`42ex`, `norm42`, `header42`, `publish-42`), sauvegardes Obsidian/Proton, `hdr-brightness`, aperçus fzf ; `coach` : client du coach 42 (secret dans `~/.config/coach.env`, jamais versionné) |
 | **Divers** | Qalculate, chess-tui, JuhRadial (MX Master) |
 
 ## 🚀 Installer son environnement
@@ -86,9 +87,7 @@ Si le dépôt est privé, authentifie-toi auprès de GitHub. Avec une clé SSH d
 
 Cette sélection correspond à une machine **Intel** et contient notamment Steam et des bibliothèques 32 bits. Active `[multilib]` dans `/etc/pacman.conf` si tu conserves ces paquets, puis effectue une mise à jour complète avec `sudo pacman -Syu`.
 
-`pacman.txt` inclut aussi des paquets issus des dépôts configurés sur la machine d’origine : **cela ne signifie pas qu’ils sont tous disponibles sur une installation Arch vierge**. Par exemple, `chatgpt-bin` provient ici d’un dépôt supplémentaire. Configure le dépôt correspondant selon ses instructions, ou retire la ligne si tu ne souhaites pas ce logiciel. Les scripts ne configurent pas ces dépôts pour toi.
-
-Les noms comme `paru-debug` ou `yay-debug` peuvent correspondre à des sous-paquets produits pendant une compilation. Retire-les de la liste de réinstallation s’ils ne sont pas disponibles individuellement ; ne cherche pas à forcer leur installation.
+`pacman.txt` inclut aussi des paquets issus de dépôts tiers configurés sur la machine d’origine, comme `chatgpt-bin`. Les scripts ne configurent pas ces dépôts : **un nom introuvable est signalé puis ignoré**, sans interrompre l’installation. Ajoute le dépôt correspondant ou retire la ligne.
 
 > **Niri-Spicy fait partie de cette configuration.** Le fichier `custom/effects.kdl` utilise ses effets de flou. Remplacer simplement le paquet par Niri standard peut rendre la configuration invalide.
 
@@ -103,13 +102,13 @@ bash scripts/install-system.sh
 Le script :
 
 1. vérifie que le système est Arch et que l’utilisateur n’est pas root ;
-2. lance `sudo pacman -Syu`, puis installe les paquets de `pacman.txt` ;
+2. lance `sudo pacman -Syu`, puis installe les paquets de `pacman.txt` (les noms introuvables sont signalés et écartés) ;
 3. compile et installe `paru` s’il est absent ;
 4. installe `niri-spicy-git` et vérifie qu’il fournit la dépendance `niri` ;
-5. installe `dux-shell` (DMS, renommé depuis `dms-shell-niri`), puis le reste de `aur.txt` ;
-6. active et démarre NetworkManager, Bluetooth, `power-profiles-daemon`, smartd et Ollama ;
-7. installe le remappage keyd de Super gauche (`system/etc/keyd`) et active keyd ;
-8. active `fstrim.timer` pour les démarrages suivants et crée les dossiers XDG.
+5. installe `dux-shell` (DMS), puis les paquets de `aur.txt` encore disponibles dans l’AUR ;
+6. active NetworkManager, Bluetooth, `power-profiles-daemon`, smartd, Ollama, keyd et `fstrim.timer` (une unité absente est signalée, pas bloquante) ;
+7. installe les fichiers de `system/etc` : remappage keyd de Super gauche et règle udev du lecteur d’empreintes ;
+8. crée les dossiers XDG.
 
 DMS est volontairement installé après Niri-Spicy. Si la vérification du fournisseur `niri` échoue, le script s’arrête avant d’installer DMS.
 
@@ -123,7 +122,7 @@ Avant l’initialisation de la session, déploie les configurations du dépôt :
 bash scripts/stow-configs.sh
 ```
 
-Le script fait **une simulation complète**, puis applique les liens uniquement si elle réussit. Sur une nouvelle installation, des fichiers créés par le shell ou `xdg-user-dirs-update` peuvent déjà occuper les chemins attendus.
+Le script fait **une simulation complète**, puis applique les liens uniquement si elle réussit. `--check` s’arrête après la simulation ; des noms de paquets en argument limitent le déploiement à ceux-ci. Sur une nouvelle installation, des fichiers créés par le shell ou `xdg-user-dirs-update` peuvent déjà occuper les chemins attendus.
 
 Si Stow signale un conflit, suis la procédure [Résoudre un conflit](#résoudre-un-conflit). Relance ensuite cette étape jusqu’à ce que la simulation passe.
 
@@ -135,7 +134,7 @@ Cette étape permet notamment à `setup-user.sh` de trouver la configuration Nir
 bash scripts/setup-user.sh
 ```
 
-Le script prépare les dossiers utilisateur, installe **Oh My Zsh** et **fzf-tab**, prépare bat, puis déploie les configurations avec Stow. Il définit Fish comme shell par défaut si nécessaire (Zsh reste configuré).
+Le script prépare les dossiers utilisateur, installe **Oh My Zsh**, **fzf-tab** et **Powerlevel10k**, relance `stow-configs.sh`, puis définit Fish comme shell par défaut si nécessaire (Zsh reste configuré). Il est relançable : chaque étape vérifie ce qui est déjà en place.
 
 Il traite aussi :
 
@@ -146,9 +145,9 @@ Il traite aussi :
 - l’initialisation DMS/Niri, en conservant la configuration Niri déjà présente ;
 - les scripts et préférences Nautilus via `setup-nautilus.sh` ;
 - l’association du service utilisateur DMS à Niri ;
-- l’activation des services utilisateur Open WebUI, Elephant et Syncthing ;
+- l’activation des services utilisateur pueue, Open WebUI, Elephant et Syncthing ;
 - l’ajout de l’utilisateur au groupe `docker`, si ce groupe existe ;
-- la validation de Zsh et de Niri.
+- la validation de Zsh, Fish et Niri.
 
 Lance cette étape depuis une vraie connexion utilisateur pour disposer du gestionnaire de services utilisateur et de D-Bus. **Déconnecte-toi puis reconnecte-toi** pour appliquer le shell, les variables de session et l’appartenance aux groupes. `exec fish` recharge seulement le shell courant.
 
@@ -200,27 +199,17 @@ Tous les exemples se lancent avec **Bash**, même lorsque ton shell habituel est
 | Script | Quand l’utiliser | Action principale |
 | :--- | :--- | :--- |
 | [install-system.sh](scripts/install-system.sh) | Après le premier démarrage d’Arch | Paquets Pacman/AUR et services système |
-| [stow-configs.sh](scripts/stow-configs.sh) | Avant l’initialisation, puis après ajout de configurations | Simulation et déploiement de tous les paquets Stow détectés |
+| [stow-configs.sh](scripts/stow-configs.sh) | Avant l’initialisation, puis après ajout de configurations | Simulation et déploiement de tous les paquets Stow détectés (`--check` : simulation seule) |
+| [doctor.sh](scripts/doctor.sh) | À tout moment, avant un commit | Bilan sans modification : conflits et liens cassés, fichiers non suivis, écart des listes de paquets, nouveaux dossiers `~/.config` |
 | [setup-user.sh](scripts/setup-user.sh) | Initialisation de l’utilisateur | Shell, DMS, liens, Nautilus et validations |
 | [setup-greeter.sh](scripts/setup-greeter.sh) | Une fois Niri testé | Écran de connexion greetd/DMS |
 | [setup-nautilus.sh](scripts/setup-nautilus.sh) | Installation ou modification des actions Nautilus | Stow du paquet Nautilus, puis application des préférences |
-| [import-dms.sh](scripts/import-dms.sh) | Import ponctuel d’une configuration DMS locale | Déplacement dans le dépôt, puis lien Stow |
 | [setup-snapper.sh](scripts/setup-snapper.sh) | Après installation de Snapper, avec sudo | Instantanés racine Btrfs et rétention |
 | [setup-dms-plugins.sh](scripts/setup-dms-plugins.sh) | Restaurer Phone Connect, Intel GPU Monitor et Command Runner | Versions verrouillées, préférences et widgets DMS |
-| [setup-dev-tools.sh](scripts/setup-dev-tools.sh) | Initialiser le dépôt et Neovim | Hooks pre-commit et plugins Neovim manquants |
+| [setup-dev-tools.sh](scripts/setup-dev-tools.sh) | Initialiser le dépôt et Neovim | Hooks pre-commit (gitleaks, ruff, shellcheck) et plugins Neovim aux versions de `lazy-lock.json` |
 | [setup-ides.sh](scripts/setup-ides.sh) | Restaurer VSCodium, Zed et CLion | Extensions, plugin Catppuccin et configurations Stow |
 
-### Importer une configuration DMS existante
-
-Le parcours normal déploie déjà la configuration DMS du dépôt. `import-dms.sh` sert à importer une configuration que tu as créée localement à la place.
-
-Il déplace `~/.config/DankMaterialShell` vers `dms/.config/DankMaterialShell`, puis lance Stow. Il ne fait pas de fusion et ne sauvegarde pas automatiquement la destination.
-
-**Utilise-le uniquement si le dossier local existe, n’est pas un lien et que la destination dans le dépôt n’existe pas.** Si elle existe déjà, compare et sauvegarde les deux versions avant de choisir celle à conserver. Ne lance pas ce script pour actualiser un dossier déjà géré par Stow : il n’y a rien à importer.
-
-```bash
-bash scripts/import-dms.sh
-```
+Les fonctions communes (affichage, lecture des listes, activation des services, détection des paquets Stow) sont dans [lib.sh](scripts/lib.sh).
 
 ## 🔗 Utiliser Stow au quotidien
 
@@ -231,7 +220,7 @@ cd "$HOME/dotfiles"
 bash scripts/stow-configs.sh
 ```
 
-Le script détecte les dossiers contenant `.config`, `.bashrc` ou `.zshrc`. Les dossiers `scripts` et `packages` ne sont pas déployés dans `$HOME`.
+Le script détecte tout dossier de premier niveau contenant une entrée cachée (`.config`, `.local`, `.claude`, `.zshrc`…). `scripts`, `packages`, `system` et `tests` n’en contiennent pas et ne sont donc pas déployés dans `$HOME`. Nautilus est lié fichier par fichier (`--no-folding`).
 
 Il crée les liens ; **il n’installe aucun logiciel** et n’applique pas lui-même les préférences GSettings. Pour Nautilus, utilise aussi :
 
@@ -307,24 +296,21 @@ stow --target="$HOME" --simulate mon-app
 stow --target="$HOME" mon-app
 ```
 
-Ajoute également le logiciel à `packages/pacman.txt` ou `packages/aur.txt`, selon sa provenance. Pour un paquet contenant uniquement `.local`, le script global ne le détectera pas automatiquement : déploie-le explicitement ou adapte sa détection.
+Ajoute également le logiciel à `packages/pacman.txt` ou `packages/aur.txt`, selon sa provenance. Un paquet contenant uniquement `.local` (comme `local-bin` ou `coach`) est détecté comme les autres.
+
+Pour savoir quoi ajouter, `bash scripts/doctor.sh` liste les dossiers de `~/.config` apparus depuis le dernier tri. Versionne-les dans un nouveau paquet, ou ajoute leur nom à [packages/unmanaged.txt](packages/unmanaged.txt) s’il s’agit d’état d’application (comptes, caches, profils).
 
 ## 📦 Entretenir les listes de paquets
 
 Les listes décrivent un environnement personnel complet. Elles peuvent évoluer indépendamment des configurations Stow.
 
-Pour reconstruire un inventaire depuis la machine actuelle, **depuis le dépôt** :
+Pour comparer les listes à la machine actuelle, sans rien modifier :
 
 ```bash
-cd "$HOME/dotfiles"
-pacman -Qqen | LC_ALL=C sort -u > packages/pacman.txt
-pacman -Qqem | LC_ALL=C sort -u > packages/aur.txt
-git diff -- packages/
+bash scripts/doctor.sh
 ```
 
-Ces commandes remplacent les listes par les paquets installés explicitement. Elles peuvent donc retirer des paquets que tu avais prévus mais pas encore installés. La seconde liste contient les paquets étrangers aux dépôts configurés, pas nécessairement uniquement des paquets disponibles dans l’AUR.
-
-Relis notamment les paquets `-debug`, les paquets locaux et les changements de dépôt avant de conserver cet inventaire. Voir aussi [packages/README.md](packages/README.md).
+Il signale les paquets installés mais non listés, ceux listés mais pas installés, et ceux rangés dans la mauvaise liste. Corrige les fichiers à la main : régénérer les listes avec `pacman -Qqe` retirerait les paquets prévus mais pas encore installés et ajouterait les paquets `-debug`. Voir [packages/README.md](packages/README.md).
 
 ## 🌿 Modifier et synchroniser son environnement
 
@@ -342,8 +328,8 @@ Pour récupérer une mise à jour, une fois tes modifications locales examinées
 git pull --ff-only
 bash scripts/stow-configs.sh
 bash scripts/setup-nautilus.sh
+bash scripts/doctor.sh
 niri validate
-zsh -n "$HOME/.zshrc"
 ```
 
 Si les listes de logiciels ont changé, examine leur différence avant de relancer l’installation système. Un `git pull` n’installe pas les nouveaux paquets.
@@ -362,7 +348,8 @@ Ne versionne pas les clés SSH/WireGuard, profils VPN privés, mots de passe, se
 | Les groupes ou variables ne changent pas | Fermer complètement la session et se reconnecter. |
 | Lazydocker ne joint pas Docker | Vérifier `systemctl status docker` et `id -nG`, puis l’activation du service. |
 | Les extensions Nautilus n’apparaissent pas | Quitter Nautilus après les copies en cours, puis rouvrir Fichiers. |
-| Un script échoue à mi-parcours | Lire la première erreur ; les étapes précédentes peuvent déjà avoir été appliquées. |
+| Un script échoue à mi-parcours | Lire la première erreur ; les étapes précédentes peuvent déjà avoir été appliquées. Les scripts sont relançables. |
+| Doute sur l’état général | `bash scripts/doctor.sh` : liens, fichiers non suivis, paquets, nouvelles configs. |
 
 ## 📚 Aller plus loin
 

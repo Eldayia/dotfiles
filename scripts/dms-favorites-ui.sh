@@ -15,9 +15,12 @@ fi
 
 # L'UI intégrée est extraite par "dms run" dans /run/user/UID/dms-shell/<hash>.
 src=""
-for d in $(ls -td /run/user/"$(id -u)"/dms-shell/*/ 2>/dev/null); do
-    if [[ -f "$d/shell.qml" && "$(cat "$d/VERSION" 2>/dev/null)" == "$version" ]]; then src="$d"; break; fi
+shopt -s nullglob
+for d in /run/user/"$(id -u)"/dms-shell/*/; do
+    [[ -f "$d/shell.qml" && "$(cat "$d/VERSION" 2>/dev/null)" == "$version" ]] || continue
+    [[ -z $src || $d -nt $src ]] && src="$d" # le plus récent
 done
+shopt -u nullglob
 if [[ -z "$src" ]]; then
     echo "UI $version introuvable dans /run : DMS doit avoir tourné une fois avec l'UI intégrée." >&2
     exit 1
@@ -26,7 +29,7 @@ fi
 mkdir -p "$BASE"
 staged="$BASE/ui.next"
 rm -rf "$staged"
-cp -r "$src" "$staged"
+cp -R -- "$src" "$staged"
 chmod -R u+w "$staged"
 if ! patch --batch --fuzz=0 -p1 -d "$staged" -i "$PATCH" >/dev/null; then
     rm -rf "$staged"

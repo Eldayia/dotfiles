@@ -1,175 +1,74 @@
 #!/usr/bin/env bash
-
+# Installe les paquets (pacman.txt, aur.txt) et configure les services système.
+# Relançable : --needed ignore ce qui est déjà à jour.
 set -Eeuo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PACMAN_LIST="$ROOT/packages/pacman.txt"
-AUR_LIST="$ROOT/packages/aur.txt"
+[[ -f /etc/arch-release ]] || die "Ce script est prévu pour Arch Linux."
+((EUID != 0)) || die "Lance ce script avec ton utilisateur normal, sans sudo."
 
-if [[ ! -f /etc/arch-release ]]; then
-    echo "Erreur : ce script est prévu pour Arch Linux."
-    exit 1
-fi
-
-if [[ $EUID -eq 0 ]]; then
-    echo "Ne lance pas ce script en root."
-    echo "Lance-le avec ton utilisateur normal."
-    exit 1
-fi
-
-
-echo "======================================"
-echo " Mise à jour Arch"
-echo "======================================"
-
+section "Mise à jour du système"
 sudo pacman -Syu
 
+section "Paquets officiels (packages/pacman.txt)"
+# DMS (dux-shell) est installé plus bas, après son fournisseur niri-spicy-git.
+mapfile -t official < <(read_list "$ROOT/packages/pacman.txt" | grep -vx 'dux-shell')
+missing=()
+for package in "${official[@]}"; do
+    pacman -Si "$package" >/dev/null 2>&1 || pacman -Sg "$package" >/dev/null 2>&1 || missing+=("$package")
+done
+if ((${#missing[@]})); then
+    warn "Introuvables dans les dépôts configurés (multilib ? dépôt tiers ?), ignorés : ${missing[*]}"
+    mapfile -t official < <(printf '%s\n' "${official[@]}" | grep -vxF -f <(printf '%s\n' "${missing[@]}"))
+fi
+sudo pacman -S --needed "${official[@]}"
 
-echo
-echo "======================================"
-echo " Installation paquets officiels"
-echo "======================================"
-
-mapfile -t PACMAN_PACKAGES < <(
-    # DMS est installé plus bas, après son fournisseur niri-spicy-git.
-    grep -Ev '^[[:space:]]*(#|$)|^dux-shell$' "$PACMAN_LIST"
-)
-
-sudo pacman -S --needed "${PACMAN_PACKAGES[@]}"
-
-
-echo
-echo "======================================"
-echo " Installation de paru"
-echo "======================================"
-
-if ! command -v paru >/dev/null 2>&1; then
-    TMPDIR_PARU="$(mktemp -d)"
-
-    git clone \
-        https://aur.archlinux.org/paru.git \
-        "$TMPDIR_PARU/paru"
-
-    (
-        cd "$TMPDIR_PARU/paru"
-        makepkg -si
-    )
-
-    rm -rf "$TMPDIR_PARU"
+section "paru"
+if has paru; then
+    ok "déjà installé"
 else
-    echo "paru déjà installé."
+    build_dir="$(mktemp -d)"
+    trap 'rm -rf "$build_dir"' EXIT
+    git clone --depth=1 https://aur.archlinux.org/paru.git "$build_dir/paru"
+    (cd "$build_dir/paru" && makepkg -si)
 fi
 
-
-echo
-echo "======================================"
-echo " Installation Niri-Spicy"
-echo "======================================"
-
+section "Niri-Spicy puis DMS"
 paru -S --needed niri-spicy-git
-
-
-echo
-echo "======================================"
-echo " Vérification provider niri"
-echo "======================================"
-
-if ! pacman -T niri >/dev/null 2>&1; then
-    echo
-    echo "ERREUR : niri-spicy-git ne satisfait pas actuellement"
-    echo "la dépendance virtuelle 'niri'."
-    echo
-    echo "Je refuse d'installer dux-shell pour éviter que"
-    echo "Pacman remplace Niri-Spicy par Niri vanilla."
-    exit 1
-fi
-
-echo "niri-spicy-git satisfait la dépendance niri : OK"
-
-
-echo
-echo "======================================"
-echo " Installation DMS pour Niri"
-echo "======================================"
-
+# Sans ce garde-fou, pacman remplacerait Niri-Spicy par Niri vanilla en installant DMS.
+pacman -T niri >/dev/null 2>&1 ||
+    die "niri-spicy-git ne fournit pas la dépendance 'niri' : installation de dux-shell annulée."
+ok "niri-spicy-git fournit niri"
 sudo pacman -S --needed dux-shell
 
+section "Paquets AUR (packages/aur.txt)"
+mapfile -t aur < <(read_list "$ROOT/packages/aur.txt")
+# Un seul nom inconnu ferait échouer toute la transaction : on l'écarte avec un avertissement.
+mapfile -t available < <(paru -Si "${aur[@]}" 2>/dev/null | awk -F' *: ' '$1 == "Name" {print $2}')
+mapfile -t unknown < <(comm -23 <(printf '%s\n' "${aur[@]}" | sort -u) <(printf '%s\n' "${available[@]}" | sort -u))
+((${#unknown[@]})) && warn "Absents de l'AUR, ignorés : ${unknown[*]}"
+((${#available[@]})) && paru -S --needed "${available[@]}"
 
-echo
-echo "======================================"
-echo " Installation paquets AUR"
-echo "======================================"
+section "Services système"
+enable_units NetworkManager.service bluetooth.service power-profiles-daemon.service \
+    smartd.service ollama.service keyd.service
+enable_units --no-now fstrim.timer
 
-mapfile -t AUR_PACKAGES < <(
-    grep -Ev '^[[:space:]]*(#|$)' "$AUR_LIST"
-)
-
-paru -S --needed "${AUR_PACKAGES[@]}"
-
-
-echo
-echo "======================================"
-echo " Activation services système"
-echo "======================================"
-
-sudo systemctl enable --now NetworkManager
-sudo systemctl enable --now bluetooth
-sudo systemctl enable --now power-profiles-daemon
-sudo systemctl enable --now smartd.service
-sudo systemctl enable --now ollama.service
-
-sudo systemctl enable fstrim.timer
-
-
-echo
-echo "======================================"
-echo " keyd : Super gauche → Command Center"
-echo "======================================"
-
-# Appui court : F24 (Command Center). Appui long : Super normal.
-sudo install -Dm644 \
-    "$ROOT/system/etc/keyd/command-center.conf" \
-    /etc/keyd/command-center.conf
-
-sudo systemctl enable --now keyd.service
-sudo keyd reload
-
-
-echo
-echo "======================================"
-echo " Lecteur d'empreintes : pas d'autosuspend"
-echo "======================================"
-
-# Le capteur ELAN décroche parfois de l'USB au premier login sinon.
-sudo install -Dm644 \
-    "$ROOT/system/etc/udev/rules.d/90-elan-fprint-nosuspend.rules" \
+section "Fichiers système (system/etc)"
+# keyd : appui court sur Super gauche = F24 (Command Center), appui long = Super.
+sudo install -Dm644 "$ROOT/system/etc/keyd/command-center.conf" /etc/keyd/command-center.conf
+has keyd && sudo keyd reload
+# Le lecteur d'empreintes ELAN décroche parfois de l'USB au premier login sinon.
+sudo install -Dm644 "$ROOT/system/etc/udev/rules.d/90-elan-fprint-nosuspend.rules" \
     /etc/udev/rules.d/90-elan-fprint-nosuspend.rules
-
 sudo udevadm control --reload
 sudo udevadm trigger --subsystem-match=usb --action=add
+ok "keyd et udev"
 
-
-echo
-echo "======================================"
-echo " Dossiers utilisateur"
-echo "======================================"
-
+section "Dossiers utilisateur"
 xdg-user-dirs-update
 
-
-echo
-echo "======================================"
-echo " Installation système terminée"
-echo "======================================"
-
-echo
-echo "Niri :"
-niri --version || true
-
-echo
-echo "DMS :"
-dms --version || true
-
-echo
-echo "Étape suivante :"
-echo "  $ROOT/scripts/setup-user.sh"
+section "Terminé"
+info "Niri : $(niri --version 2>/dev/null || echo '?')"
+info "DMS  : $(dms version 2>/dev/null || echo '?')"
+info "Étape suivante : bash $ROOT/scripts/stow-configs.sh"

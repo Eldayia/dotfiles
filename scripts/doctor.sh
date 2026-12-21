@@ -51,13 +51,24 @@ section "Dossiers de .config non gérés"
 # packages/unmanaged.txt liste l'état d'applications volontairement hors du dépôt
 # (comptes, caches, profils de navigateur…) : seuls les nouveaux venus sont signalés.
 known="$ROOT/packages/unmanaged.txt"
+# Les paquets du SKIP_STOW de la machine sont gérés localement exprès.
+load_profile
+skipped=()
+for package in "${PROFILE_SKIP_STOW[@]}"; do
+    for entry in "$ROOT/$package"/.config/*; do
+        [[ -e $entry ]] && skipped+=("${entry##*/}")
+    done
+done
 mapfile -t unmanaged < <(
     find "$HOME/.config" -mindepth 1 -maxdepth 1 -print0 2>/dev/null |
         while IFS= read -r -d '' entry; do
             [[ $(readlink -f "$entry") == "$ROOT"/* ]] && continue
             [[ -d $entry ]] && [[ -n $(find "$entry" -maxdepth 4 -type l -lname "*${ROOT##*/}/*" -print -quit 2>/dev/null) ]] && continue
             printf '%s\n' "${entry##*/}"
-        done | sort | comm -23 - <(read_list_raw "$known" | sort)
+        done | sort | comm -23 - <({
+            read_list_raw "$known"
+            printf '%s\n' "${skipped[@]}"
+        } | sort)
 )
 if ((${#unmanaged[@]})); then
     info "Nouveaux dans ~/.config : à versionner (nouveau paquet Stow) ou à ajouter à packages/unmanaged.txt"

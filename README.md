@@ -55,7 +55,7 @@ Un seul dépôt et une seule branche servent aux deux PC. Chaque machine a un **
 
 Les scripts choisissent le profil d’après `hostnamectl hostname`. `DOTFILES_HOST=laptop` ou `DOTFILES_HOST=desktop` force un profil, par exemple avant d’avoir renommé la machine.
 
-- **Configurations** : un paquet Stow cité dans aucun profil est **commun** et déployé partout (shells, git, éditeurs, terminaux, outils CLI…). Ceux de la liste `STOW` d’un profil ne sont déployés que sur cette machine.
+- **Configurations** : un paquet Stow cité dans aucun profil est **commun** et déployé partout (shells, git, éditeurs, terminaux, outils CLI…). Ceux de la liste `STOW` d’un profil ne sont déployés que sur cette machine. À l’inverse, `SKIP_STOW` exclut un paquet commun d’une machine, qui garde alors sa propre version locale (sur le desktop, `btop`, dont Noctalia réécrit le thème).
 - **Logiciels** : `packages/common/` sert aux deux machines, `packages/laptop/` et `packages/desktop/` complètent chacune.
 - **Système** : `SYSTEM_FILES` et `SERVICES` du profil indiquent les fichiers de `system/` et les services propres à la machine (keyd et lecteur d’empreintes sur le laptop).
 - **Une différence de quelques lignes** dans une config commune se règle dans la config elle-même, pas en la dupliquant : `includeIf` pour Git, `test (hostname) = cachyos` en Fish, `[[ $HOST == cachyos ]]` en Zsh.

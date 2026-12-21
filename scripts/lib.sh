@@ -53,9 +53,9 @@ enable_units() {
 }
 
 # ---------------------------------------------------------------- profils machine
-# hosts/<profil>.conf décrit une machine (HOSTNAMES, DESKTOP, STOW, SYSTEM_FILES,
-# SERVICES). Le profil est DOTFILES_HOST, sinon celui dont HOSTNAMES contient
-# `hostnamectl hostname`.
+# hosts/<profil>.conf décrit une machine (HOSTNAMES, DESKTOP, STOW, SKIP_STOW,
+# SYSTEM_FILES, SERVICES). Le profil est DOTFILES_HOST, sinon celui dont
+# HOSTNAMES contient `hostnamectl hostname`.
 
 # Lit une variable d'un profil sans polluer le shell courant : profile_get <profil> <VAR>
 profile_get() {
@@ -91,13 +91,15 @@ detect_profile() {
     die "Aucun profil pour la machine « $host » : ajoute-la à HOSTNAMES dans hosts/*.conf, ou lance avec DOTFILES_HOST=<$(profiles | paste -sd'|')>."
 }
 
-# Charge le profil courant dans PROFILE, DESKTOP, PROFILE_STOW, SYSTEM_FILES, SERVICES.
+# Charge le profil courant dans PROFILE, DESKTOP, PROFILE_STOW, PROFILE_SKIP_STOW,
+# SYSTEM_FILES, SERVICES.
 # shellcheck disable=SC2034 # variables lues par les scripts qui sourcent lib.sh
 load_profile() {
     [[ -n ${PROFILE-} ]] && return
     PROFILE="$(detect_profile)" || exit 1
     DESKTOP="$(profile_get "$PROFILE" DESKTOP)"
     mapfile -t PROFILE_STOW < <(profile_get "$PROFILE" STOW)
+    mapfile -t PROFILE_SKIP_STOW < <(profile_get "$PROFILE" SKIP_STOW)
     mapfile -t SYSTEM_FILES < <(profile_get "$PROFILE" SYSTEM_FILES)
     mapfile -t SERVICES < <(profile_get "$PROFILE" SERVICES)
     export PROFILE
@@ -124,7 +126,8 @@ all_stow_packages() {
     shopt -u nullglob
 }
 
-# Paquets Stow de cette machine : les communs (cités dans aucun profil) + les siens.
+# Paquets Stow de cette machine : les communs (cités dans aucun profil), sauf ceux
+# de son SKIP_STOW, + les siens.
 stow_packages() {
     load_profile
     local profile reserved=()
@@ -132,7 +135,7 @@ stow_packages() {
         mapfile -t -O "${#reserved[@]}" reserved < <(profile_get "$profile" STOW)
     done
     {
-        all_stow_packages | grep -vxF -f <(printf '%s\n' "${reserved[@]}" '')
+        all_stow_packages | grep -vxF -f <(printf '%s\n' "${reserved[@]}" "${PROFILE_SKIP_STOW[@]}" '')
         for profile in "${PROFILE_STOW[@]}"; do
             if [[ -d $ROOT/$profile ]]; then echo "$profile"; else warn "paquet Stow $profile absent du dépôt, ignoré"; fi
         done

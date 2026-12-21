@@ -87,7 +87,15 @@ source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "qt", "alacritty" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "qt", "alacritty" ]
+
+    # Remplace le template kitty intégré, dont le hook ajoute un include à
+    # kitty.conf (fichier commun du dépôt). Ici, seul le thème est généré :
+    # ~/.config/kitty/local.conf l'inclut, hors dépôt.
+    [theme.templates.user.kitty]
+    input_path = "templates/kitty.conf"
+    output_path = "$XDG_CONFIG_HOME/kitty/themes/noctalia.conf"
+    post_hook = "pkill -USR1 -x kitty || true"
 
 [widget.clock]
 color = "secondary"

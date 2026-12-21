@@ -1,0 +1,85 @@
+# Dossiers de ~/.config volontairement hors du dépôt : état d'application,
+# comptes, caches ou profils. Lu par scripts/doctor.sh (un nom par ligne).
+1Password
+42-cli
+42ex
+Ankama Launcher
+anythingllm-desktop
+astro
+balenaEtcher
+bitburner
+BraveSoftware
+calibre
+chromium
+chromium-headless
+Claude
+coach
+coach.env
+Code - OSS
+Codex
+com.limusic.desktop
+dankchat
+dconf
+easyeffects
+enchant
+exercism
+gearlever.conf
+GeForce NOW
+GIMP
+github-copilot
+GitKraken
+glib-2.0
+go
+google-chrome
+google-chrome-beta
+google-chrome-unstable
+grademe
+Grok Bot
+Hermes
+heroic
+io.github.lullabyX.sone
+jgit
+kdeconnect
+kilo
+libvirt
+menus
+microsoft-edge
+microsoft-edge-dev
+millennium
+mpv
+obsidian
+okularpartrc
+openlogi
+openttd
+opera
+org.encroissant.app
+powershell
+Proton Pass
+pulse
+pychess
+qBittorrent
+QtProject.conf
+quickshell
+rabbitvcs
+RoundPie
+rustdesk
+Screeps
+seergdb
+sone
+teamviewer
+Termius
+tool_state
+tv.plex.plexamp
+unity3d
+Vampire_Survivors
+Vampire_Survivors_66425809
+Vampire_Survivors_Data
+vivaldi
+vivaldi-snapshot
+yay
+youtui
+youtui-player
+zaap
+zapier-sdk-cli-nodejs
+ZapZap
+zen

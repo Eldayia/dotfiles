@@ -1,7 +1,9 @@
+antigravity-cli
+anydesk-bin
+balena-etcher
 claude-desktop-extra
 cliamp
 clion
-clion-cmake
 clion-gdb
 clion-jre
 clion-lldb
@@ -10,8 +12,11 @@ exercism
 gearlever
 gitkraken
 greetd-dms-greeter-bin
+grok-bot-desktop-bin
 handy-bin
+hermes-agent-desktop
 heroic-games-launcher-bin
+kilo-bin
 libfprint-git
 limusic-bin
 localsend
@@ -31,10 +36,13 @@ quark-quick-access-bin
 rabbitvcs
 rabbitvcs-nautilus
 rustdesk-bin
+seer-gdb
 sgdboop
+sone-bin
 stockfish
-termius
+termius-deb
 vesktop
+viddy
 vlc-git
 vscodium-bin
 walker-bin

@@ -1,9 +1,8 @@
+# shellcheck shell=bash
 #
 # ~/.bash_profile
 #
 
+# shellcheck source=/dev/null
 [[ -f ~/.bashrc ]] && . ~/.bashrc
 
-
-# Added by Antigravity CLI installer
-export PATH="/home/eldayia/.local/bin:$PATH"

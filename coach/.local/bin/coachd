@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""coachd — surveille un dossier (et ses sous-dossiers) pour le coach 42.
+
+Usage :
+    coachd watch ~/42/pipex          # surveille un projet
+    coachd watch ~/42                # surveille un dossier de projets
+
+Il maintient ~/.cache/coachd/recent.json : liste des fichiers source modifiés
+récemment (30 min max). Le coach.py la joint à chaque envoi pour que le coach
+sache quels fichiers tu es en train de modifier.
+
+Aucune donnée n'est envoyée sur le réseau par coachd : c'est coach.py qui pousse,
+quand tu compiles/testes. Lancer en fond : `coachd watch ~/42 &`
+(tu peux le mettre dans ton .zshrc :  pgrep -f coachd >/dev/null || coachd watch ~/42 & )
+"""
+import json
+import os
+import sys
+import time
+
+IGNORE_DIRS = {".git", ".cache", "__pycache__", "node_modules", ".idea",
+               ".clion", "venv", ".venv"}
+IGNORE_EXT = {".o", ".pyc", ".d", ".so", ".a", ".out", ".class"}
+WINDOW_S = 30 * 60       # mémoire des modifs : 30 min
+RECENT_CAP = 8
+POLL_S = 3
+
+
+def scan(root: str, mtimes: dict):
+    """Parcourt root, renvoie {path: mtime} des fichiers source."""
+    now = {}
+    root = os.path.abspath(root)
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames
+                       if d not in IGNORE_DIRS and not d.startswith("cmake-build")
+                       and not d.endswith(".dSYM")]
+        for name in filenames:
+            ext = os.path.splitext(name)[1].lower()
+            if ext in IGNORE_EXT:
+                continue
+            full = os.path.join(dirpath, name)
+            try:
+                now[full] = os.path.getmtime(full)
+            except OSError:
+                pass
+    return now
+
+
+def project_of(path: str, root: str) -> str:
+    rel = os.path.relpath(path, root)
+    first = rel.split(os.sep)[0]
+    return first if os.sep in rel or first != rel else os.path.basename(root)
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    if not args or args[0] != "watch" or len(args) < 2:
+        print(__doc__)
+        sys.exit(1)
+    root = os.path.abspath(os.path.expanduser(args[1]))
+    if not os.path.isdir(root):
+        print(f"[coachd] {root} n'existe pas", file=sys.stderr)
+        sys.exit(1)
+
+    cache_dir = os.path.expanduser("~/.cache/coachd")
+    os.makedirs(cache_dir, exist_ok=True)
+    out_path = os.path.join(cache_dir, "recent.json")
+
+    seen = scan(root, {})
+    events = []          # [(mtime, path)] triés croissants
+    print(f"[coachd] surveillance de {root} ({len(seen)} fichiers)")
+
+    while True:
+        time.sleep(POLL_S)
+        current = scan(root, {})
+        changed = [p for p, m in current.items() if seen.get(p) != m]
+        seen = current
+        if not changed:
+            # purge des vieilles entrées
+            horizon = time.time() - WINDOW_S
+            events = [(m, p) for m, p in events if m > horizon]
+        else:
+            for p in changed:
+                events.append((current[p], p))
+            events.sort()
+            events = events[-200:]
+            recent = [p for _, p in reversed(events[-RECENT_CAP:])]
+            newest = events[-1][1]
+            data = {
+                "project": os.path.basename(project_of(newest, root)),
+                "recent": recent,
+                "updated_at": int(time.time()),
+            }
+            tmp = out_path + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(data, f)
+            os.replace(tmp, out_path)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

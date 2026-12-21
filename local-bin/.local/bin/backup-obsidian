@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+umask 077
+
+# Configuration
+VAULT="$HOME/Workspace/notes/Knowledge"
+REMOTE="/my-files/07_Backups/Obsidian"
+STATE="$HOME/.local/state/backup-obsidian"
+DATE=$(date +%Y-%m-%d_%H-%M-%S)
+
+# Décommenter si Proton Drive utilise pass
+# export PROTON_DRIVE_CREDENTIALS_STORE=pass
+
+# Vérification du vault
+if [[ ! -d "$VAULT/.obsidian" ]]; then
+    echo "[ERREUR] Vault Obsidian introuvable : $VAULT"
+    exit 1
+fi
+
+mkdir -p "$STATE"
+
+WORK=$(mktemp -d "$STATE/work.XXXXXX")
+trap 'rm -rf -- "$WORK"' EXIT
+
+ARCHIVE="Knowledge-$DATE.tar.zst"
+
+echo "[INFO] Création de la sauvegarde..."
+
+tar --zstd \
+    --exclude='.obsidian/workspace.json' \
+    --exclude='.obsidian/workspace-mobile.json' \
+    --exclude='.trash' \
+    -cf "$WORK/$ARCHIVE" \
+    -C "$(dirname "$VAULT")" \
+    "$(basename "$VAULT")"
+
+echo "[INFO] Vérification de l'archive..."
+
+zstd -t "$WORK/$ARCHIVE"
+
+(
+    cd "$WORK"
+    sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+)
+
+echo "[INFO] Taille de la sauvegarde :"
+du -h "$WORK/$ARCHIVE"
+
+echo "[INFO] Envoi vers Proton Drive..."
+
+proton-drive filesystem upload \
+    "$WORK/$ARCHIVE" \
+    "$WORK/$ARCHIVE.sha256" \
+    "$REMOTE"
+
+echo "[OK] Sauvegarde terminée : $DATE"
+
+date --iso-8601=seconds > "$STATE/last-success"
+

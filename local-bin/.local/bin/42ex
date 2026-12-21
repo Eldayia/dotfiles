@@ -1,0 +1,685 @@
+#!/usr/bin/env python3
+"""42 exercise browser: subjects, solutions and local practice workspaces."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from difflib import SequenceMatcher
+from pathlib import Path
+
+APP = "42ex"
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / APP / "repos"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / APP
+INDEX = CACHE / "index-v2.json"
+SOURCE_EXT = {".c", ".h", ".cpp", ".hpp", ".cc", ".sh"}
+TEXT_EXT = {".txt", ".md", ".rst"}
+SKIP_DIRS = {".git", "node_modules", ".venv", "__pycache__", "rendu", "build", "dist"}
+SUBJECT_WORDS = re.compile(r"(?:subject|assignment|enonc[eé]|sujet)", re.IGNORECASE)
+CORRECTION_WORDS = re.compile(r"(?:solution|correction|corrig[eé]|answer|success|need_correction|corrected)", re.IGNORECASE)
+LEVEL_RX = re.compile(r"^(?:level|rank|week)[ _-]*(\d+)$", re.IGNORECASE)
+MODULE_RX = re.compile(r"^(C\d\d|S(?:hell)?\d\d|Rush\d+|BSQ)$", re.IGNORECASE)
+EXAM_RX = re.compile(r"^exam[_ -]?(\d+)$", re.IGNORECASE)
+IGNORED_SOURCE_STEMS = {
+    "main", "mainstud", "mainboc", "test", "tests", "tester", "program_tester",
+    "new_exercise_tester", "auto_correc_main", "auto_correc_program", "audit_testers",
+    "catchmsg", "findport", "test_miniserv", "test_eof", "launch", "grade_request",
+}
+PROJECT_NAMES = {
+    "libft", "ft_printf", "get_next_line", "born2beroot", "push_swap", "pipex", "minitalk",
+    "so_long", "fractol", "fdf", "philosophers", "minishell", "net_practice", "netpractice",
+    "cub3d", "minirt", "inception", "webserv", "ft_irc", "irc", "ft_containers",
+    "ft_transcendence", "transcendence", "malloc", "ft_ls", "lem_in", "fillit", "gnl",
+}
+
+
+def fail(message: str) -> None:
+    print(f"{APP}: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def clean_terminal(text: str) -> str:
+    return "".join(c if c in "\n\t" or (ord(c) >= 32 and not 127 <= ord(c) <= 159) else "�" for c in text)
+
+
+def read_text(path: Path, limit: int = 1_500_000) -> str:
+    try:
+        if path.stat().st_size > limit:
+            return ""
+        return clean_terminal(path.read_text(errors="replace"))
+    except OSError:
+        return ""
+
+
+def normalized(name: str) -> str:
+    value = name.casefold().strip()
+    value = re.sub(r"\.(?:c|h|cpp|hpp|sh)$", "", value)
+    value = re.sub(r"[^a-z0-9]+", "_", value).strip("_")
+    return value
+
+
+def display_name(name: str) -> str:
+    return normalized(name) or name.strip() or "exercise"
+
+
+def config_path(args: argparse.Namespace) -> Path:
+    return Path(args.config).expanduser() if args.config else CONFIG
+
+
+def roots(args: argparse.Namespace) -> list[Path]:
+    config = config_path(args)
+    if not config.is_file():
+        fail(f"Configuration absente : {config}\nLancez `42ex init`, puis `42ex add /chemin/du/repo`.")
+    result: list[Path] = []
+    for raw in config.read_text(errors="replace").splitlines():
+        raw = raw.strip()
+        if not raw or raw.startswith("#"):
+            continue
+        path = Path(os.path.expandvars(raw)).expanduser().resolve()
+        if path.is_dir() and path not in result:
+            result.append(path)
+        elif not path.is_dir():
+            print(f"{APP}: source ignorée (absente) : {path}", file=sys.stderr)
+    return result
+
+
+def detect_level(parts: tuple[str, ...]) -> str:
+    for part in reversed(parts):
+        if match := LEVEL_RX.match(part):
+            return f"Level {match.group(1)}"
+        if match := EXAM_RX.match(part):
+            return f"Exam {match.group(1)}"
+        if MODULE_RX.match(part):
+            return part.upper().replace("SHELL", "Shell ")
+    return "?"
+
+
+def assignment_name(text: str) -> str | None:
+    files = re.search(
+        r"(?im)^\s*(?:Expected files|Files to turn in|Fichiers à rendre)\s*:\s*([^\r\n]+)", text
+    )
+    if files:
+        source_files = re.findall(r"[A-Za-z][\w.-]*\.(?:c|cpp|h|hpp|sh)\b", files.group(1), re.IGNORECASE)
+        if len(source_files) == 1:
+            return display_name(Path(source_files[0]).stem)
+    patterns = (
+        r"(?im)^\s*Assignment\s+name\s*:\s*([^\r\n]+)",
+        r"(?im)^\s*(?:Exercice|Exercise)\s*:\s*\d+\s*$\s*\n\s*([A-Za-z][\w.-]+)\s*$",
+        r"(?im)^\s*#+\s*(?:Subject|Sujet)\s*[-:]?\s*([A-Za-z][\w.-]+)\s*$",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match:
+            candidate = match.group(1).strip().split()[0]
+            if normalized(candidate) not in {"subject", "sujet", "exercise", "exercice"}:
+                return display_name(candidate)
+    return None
+
+
+def exercise_dir(path: Path, root: Path) -> Path:
+    folder = path.parent
+    if folder.name.casefold() in {"attachment", "attachments", "src", "srcs", "include", "includes"}:
+        folder = folder.parent
+    return folder
+
+
+def project_name(parts: tuple[str, ...]) -> str | None:
+    """Return the outer project name before nested libft/vendor directories."""
+    if any(EXAM_RX.match(part) for part in parts):
+        return None
+    for part in parts:
+        key = normalized(part)
+        if key in PROJECT_NAMES:
+            aliases = {"netpractice": "net_practice", "irc": "ft_irc", "transcendence": "ft_transcendence", "gnl": "get_next_line"}
+            return aliases.get(key, key)
+        match = re.fullmatch(r"cpp_(?:module_?)?(\d+)", key) or re.fullmatch(r"cpp(?:module)?(\d+)", key)
+        if match:
+            return f"cpp_module_{int(match.group(1)):02d}"
+    return None
+
+
+def inferred_name(path: Path, root: Path, text: str = "") -> str:
+    if text and (name := assignment_name(text)):
+        return name
+    folder = exercise_dir(path, root)
+    name = folder.name
+    if name.casefold() in {"c_file", "c_files", "code", "codes", "source", "sources"}:
+        name = folder.parent.name
+    if re.fullmatch(r"ex\d+", name, re.IGNORECASE) or name.casefold() in {
+        "solution", "solutions", "correction", "corrections", "corrected", "success", "subject", "subjects"
+    }:
+        if path.suffix.casefold() in SOURCE_EXT and normalized(path.stem) not in IGNORED_SOURCE_STEMS:
+            return display_name(path.stem)
+        if folder.parent != root:
+            name = folder.parent.name
+    return display_name(name)
+
+
+def is_subject_file(path: Path, text: str) -> bool:
+    low = path.name.casefold()
+    if path.suffix.casefold() not in TEXT_EXT:
+        return False
+    if SUBJECT_WORDS.search(low):
+        return True
+    if low.startswith("readme"):
+        return bool(re.search(r"(?im)^\s*(?:#+\s*)?(?:subject|assignment name|sujet)\b", text))
+    return False
+
+
+def append_unique(items: list[dict], item: dict) -> None:
+    marker = (item.get("path"), item.get("kind"), item.get("title"))
+    if marker not in {(x.get("path"), x.get("kind"), x.get("title")) for x in items}:
+        items.append(item)
+
+
+def pdf_exercises(path: Path, root: Path) -> list[tuple[str, str, str]]:
+    if not shutil.which("pdftotext"):
+        return []
+    try:
+        run = subprocess.run(
+            ["pdftotext", "-layout", str(path), "-"], text=True, capture_output=True, timeout=20, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    if run.returncode or not run.stdout.strip():
+        return []
+    pages = run.stdout.split("\f")
+    found: list[tuple[str, str, str]] = []
+    heading = re.compile(r"(?im)^\s*(?:Exercice|Exercise)\s+(\d+)\s*:\s*([^\r\n]+?)\s*$")
+    for page in pages:
+        match = heading.search(page)
+        if not match:
+            continue
+        exercise_number = f"ex{int(match.group(1)):02d}"
+        name = assignment_name(page) or display_name(match.group(2))
+        content = page[match.start():].strip()
+        if len(content) < 80:
+            continue
+        digest = hashlib.sha1(f"{path}:{name}".encode()).hexdigest()[:12]
+        generated = CACHE / "subjects" / f"{digest}-{name}.txt"
+        generated.parent.mkdir(parents=True, exist_ok=True)
+        header = f"Source PDF : {path}\nSujet extrait automatiquement par 42ex.\n\n"
+        generated.write_text(header + content + "\n")
+        found.append((name, str(generated), exercise_number))
+    if not found:
+        parent_name = path.parent.name
+        generic_pdf_name = normalized(path.stem) in {
+            "en_subject", "fr_subject", "es_subject", "subject", "sujet", "enonce"
+        }
+        if MODULE_RX.match(parent_name) or generic_pdf_name:
+            name = display_name(parent_name)
+        else:
+            raw_name = re.sub(r"(?i)[._-](?:en|fr|es|subject|sujet)+$", "", path.stem)
+            name = display_name(raw_name)
+        content = run.stdout.strip()
+        if len(content) >= 80:
+            digest = hashlib.sha1(str(path).encode()).hexdigest()[:12]
+            generated = CACHE / "subjects" / f"{digest}-{name}.txt"
+            generated.parent.mkdir(parents=True, exist_ok=True)
+            generated.write_text(f"Source PDF : {path}\nTexte extrait automatiquement par 42ex.\n\n{content}\n")
+            found.append((name, str(generated), "ex00"))
+    return found
+
+
+def new_record(name: str) -> dict:
+    return {
+        "name": display_name(name), "levels": [], "repos": [], "subjects": [],
+        "solutions": [], "resources": [], "aliases": [],
+    }
+
+
+def build_index(args: argparse.Namespace) -> list[dict]:
+    records: dict[str, dict] = {}
+    exercise_names: dict[tuple[str, str, str], str] = {}
+    global_exercise_names: dict[tuple[str, str], str] = {}
+    root_list = roots(args)
+
+    def record_for(name: str) -> dict:
+        key = normalized(name)
+        if key not in records:
+            records[key] = new_record(name)
+        return records[key]
+
+    # First pass: PDF subjects. Doing this globally lets a subject repository
+    # describe solutions stored in another repository (notably C++ modules).
+    for root in root_list:
+        repo_name = root.name
+        for path in root.rglob("*.pdf"):
+            if path.is_symlink() or any(part in SKIP_DIRS for part in path.parts):
+                continue
+            relative = path.parent.relative_to(root)
+            level = detect_level(relative.parts)
+            module = project_name(relative.parts)
+            if not module:
+                parent_key = normalized(path.parent.name)
+                cpp_match = re.fullmatch(r"cpp(?:module)?(\d+)", parent_key)
+                module = f"cpp_module_{int(cpp_match.group(1)):02d}" if cpp_match else parent_key
+            for name, generated, exercise_number in pdf_exercises(path, root):
+                exercise_names[(str(root), str(relative), exercise_number)] = name
+                if module:
+                    global_exercise_names.setdefault((module, exercise_number), name)
+                row = record_for(name)
+                append_unique(row["subjects"], {"path": generated, "kind": "pdf-extract", "source": str(path)})
+                if level != "?" and level not in row["levels"]:
+                    row["levels"].append(level)
+                if repo_name not in row["repos"]:
+                    row["repos"].append(repo_name)
+
+    for root in root_list:
+        repo_name = root.name
+        for directory, dirs, files in os.walk(root, followlinks=False):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and (not d.startswith(".") or d == ".subjects"))
+            folder = Path(directory)
+            try:
+                relative = folder.relative_to(root)
+            except ValueError:
+                continue
+            level = detect_level(relative.parts)
+            parts_low = {p.casefold() for p in relative.parts}
+            correction_context = any(CORRECTION_WORDS.fullmatch(p) for p in parts_low)
+            for filename in sorted(files):
+                path = folder / filename
+                if path.is_symlink():
+                    continue
+                suffix = path.suffix.casefold()
+                if suffix == ".pdf":
+                    continue
+                if suffix in TEXT_EXT:
+                    text = read_text(path)
+                    if not is_subject_file(path, text):
+                        continue
+                    name = inferred_name(path, root, text)
+                    row = record_for(name)
+                    append_unique(row["subjects"], {"path": str(path), "kind": "text", "source": str(path)})
+                elif suffix in SOURCE_EXT:
+                    stem = normalized(path.stem)
+                    if stem in IGNORED_SOURCE_STEMS or stem.startswith("test_") or stem.endswith("_test"):
+                        continue
+                    source_folder = exercise_dir(path, root)
+                    source_relative = source_folder.relative_to(root)
+                    mapped_name = None
+                    if re.fullmatch(r"ex\d+", source_folder.name, re.IGNORECASE):
+                        mapped_name = exercise_names.get(
+                            (str(root), str(source_relative.parent), source_folder.name.casefold())
+                        )
+                    project = project_name(relative.parts)
+                    if not mapped_name and project and re.fullmatch(r"ex\d+", source_folder.name, re.IGNORECASE):
+                        mapped_name = global_exercise_names.get((project, source_folder.name.casefold()))
+                    name = mapped_name or project or inferred_name(path, root)
+                    row = record_for(name)
+                    in_attachment = folder.name.casefold() in {"attachment", "attachments"}
+                    exact_name = stem == normalized(name)
+                    if in_attachment or (".subjects" in relative.parts and suffix in {".h", ".hpp"}) or (
+                        ".subjects" in relative.parts and not exact_name and not correction_context
+                    ):
+                        append_unique(row["resources"], {"path": str(path), "kind": "support", "source": str(path)})
+                    else:
+                        append_unique(row["solutions"], {"path": str(path), "kind": "source", "source": str(path)})
+                else:
+                    continue
+                if level != "?" and level not in row["levels"]:
+                    row["levels"].append(level)
+                if repo_name not in row["repos"]:
+                    row["repos"].append(repo_name)
+
+    rows = []
+    for row in records.values():
+        if not row["subjects"] and not row["solutions"]:
+            continue
+        row["levels"].sort(key=str.casefold)
+        row["repos"].sort(key=str.casefold)
+        row["subjects"].sort(key=lambda x: (
+            "42-piscine-current" not in x.get("source", ""),
+            not x.get("source", "").casefold().endswith("/fr.subject.pdf"),
+            x["kind"] != "text",
+            x["path"],
+        ))
+        row["solutions"].sort(key=lambda x: x["path"])
+        rows.append(row)
+    rows.sort(key=lambda row: row["name"].casefold())
+    for number, row in enumerate(rows, 1):
+        row["id"] = str(number)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    payload = {"version": 2, "created": time.time(), "roots": list(map(str, root_list)), "rows": rows}
+    INDEX.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    return rows
+
+
+def load_index(args: argparse.Namespace, force: bool = False) -> list[dict]:
+    expected = list(map(str, roots(args)))
+    if not force and INDEX.is_file():
+        try:
+            payload = json.loads(INDEX.read_text())
+            age = time.time() - float(payload.get("created", 0))
+            if payload.get("version") == 2 and payload.get("roots") == expected and age < 21_600:
+                return payload["rows"]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    return build_index(args)
+
+
+def searchable(row: dict) -> str:
+    return " ".join([row["name"], *row["levels"], *row["repos"]]).casefold()
+
+
+def filter_rows(rows: list[dict], args: argparse.Namespace) -> list[dict]:
+    query = (getattr(args, "query", None) or "").strip()
+    if query:
+        needle = normalized(query)
+        exact = [row for row in rows if normalized(row["name"]) == needle]
+        if exact:
+            rows = exact
+        else:
+            tokens = [token for token in re.split(r"\s+", query.casefold()) if token]
+            matched = [row for row in rows if all(token in searchable(row) for token in tokens)]
+            if matched:
+                rows = matched
+            else:
+                scored = sorted(
+                    ((SequenceMatcher(None, needle, normalized(row["name"])).ratio(), row) for row in rows),
+                    key=lambda pair: pair[0], reverse=True,
+                )
+                rows = [row for score, row in scored[:12] if score >= 0.38]
+    if args.level:
+        rows = [row for row in rows if args.level.casefold() in " ".join(row["levels"]).casefold()]
+    if args.repo:
+        rows = [row for row in rows if args.repo.casefold() in " ".join(row["repos"]).casefold()]
+    if args.with_subject:
+        rows = [row for row in rows if row["subjects"]]
+    if args.with_solution:
+        rows = [row for row in rows if row["solutions"]]
+    return rows
+
+
+def label(row: dict) -> str:
+    level = ",".join(row["levels"]) or "?"
+    repos = ",".join(row["repos"])
+    coverage = f"S:{len(row['subjects'])} C:{len(row['solutions'])}"
+    return f"{row['id']}\t{row['name']}\t{level}\t{coverage}\t{repos}"
+
+
+def item_text(item: dict) -> str:
+    path = Path(item["path"])
+    if not path.is_file():
+        return f"[fichier absent] {path}\n"
+    if path.suffix.casefold() == ".pdf":
+        return f"PDF : {path}\n"
+    return read_text(path)
+
+
+def preview_text(row: dict) -> str:
+    lines = [
+        f"{row['name']}  —  {', '.join(row['levels']) or '?'}",
+        f"Sources : {', '.join(row['repos'])}",
+        f"Énoncés : {len(row['subjects'])} | Corrections : {len(row['solutions'])} | Ressources : {len(row['resources'])}",
+        "",
+    ]
+    if row["subjects"]:
+        lines.extend([f"SUJET — {row['subjects'][0]['source']}", "", item_text(row["subjects"][0])])
+    else:
+        lines.append("Aucun énoncé détecté. Utilisez `42ex files` pour inspecter les fichiers associés.")
+    return "\n".join(lines)
+
+
+def solution_preview_text(row: dict) -> str:
+    lines = [
+        f"{row['name']}  —  CORRECTIONS",
+        f"{len(row['solutions'])} fichier(s) · {', '.join(row['repos'])}", "",
+    ]
+    if not row["solutions"]:
+        lines.append("Aucune correction détectée.")
+    for number, item in enumerate(row["solutions"], 1):
+        content = item_text(item)
+        if len(content) > 12_000:
+            content = content[:12_000] + "\n[… fichier tronqué dans l'aperçu …]\n"
+        lines.extend([f"── {number}/{len(row['solutions'])} · {item['source']} ──", "", content, ""])
+    return "\n".join(lines)
+
+
+def files_preview_text(row: dict) -> str:
+    lines = [f"{row['name']}  —  TOUS LES FICHIERS", ""]
+    for title, key in (("ÉNONCÉS", "subjects"), ("CORRECTIONS", "solutions"), ("RESSOURCES", "resources")):
+        lines.extend([f"{title} ({len(row[key])})"])
+        lines.extend(f"  {item['path']}" for item in row[key])
+        lines.append("")
+    return "\n".join(lines)
+
+
+def choose(rows: list[dict], args: argparse.Namespace) -> dict:
+    if not rows:
+        fail("Aucun exercice trouvé. Essayez `42ex list` ou `42ex stats`.")
+    if args.id:
+        selected = [row for row in rows if row["id"] == args.id]
+        if not selected:
+            fail("Identifiant absent des résultats filtrés. Les identifiants changent après `refresh`.")
+        return selected[0]
+    if len(rows) == 1:
+        return rows[0]
+    if sys.stdin.isatty() and shutil.which("fzf"):
+        with tempfile.TemporaryDirectory(prefix="42ex-preview-") as tmp:
+            preview_dir = Path(tmp) / "subjects"
+            solution_dir = Path(tmp) / "solutions"
+            files_dir = Path(tmp) / "files"
+            preview_dir.mkdir()
+            solution_dir.mkdir()
+            files_dir.mkdir()
+            for row in rows:
+                (preview_dir / row["id"]).write_text(preview_text(row))
+                (solution_dir / row["id"]).write_text(solution_preview_text(row))
+                (files_dir / row["id"]).write_text(files_preview_text(row))
+            preview_cmd = f"bat --color=always --style=plain {preview_dir}/{{1}} 2>/dev/null || sed -n '1,240p' {preview_dir}/{{1}}"
+            solution_cmd = f"bat --color=always --style=plain {solution_dir}/{{1}} 2>/dev/null || sed -n '1,240p' {solution_dir}/{{1}}"
+            files_cmd = f"bat --color=always --style=plain {files_dir}/{{1}} 2>/dev/null || sed -n '1,240p' {files_dir}/{{1}}"
+            result = subprocess.run(
+                ["fzf", "--with-nth=2..", "--delimiter=\t", "--prompt=Exercice > ",
+                 "--header=ENTRÉE: ouvrir · Ctrl-E: énoncé · Ctrl-S: solutions · Ctrl-F: fichiers",
+                 "--preview", preview_cmd,
+                 "--bind", f"ctrl-e:change-preview({preview_cmd})",
+                 "--bind", f"ctrl-s:change-preview({solution_cmd})",
+                 "--bind", f"ctrl-f:change-preview({files_cmd})",
+                 "--preview-window=right,60%,wrap"],
+                input="\n".join(map(label, rows)), text=True, capture_output=True, check=False,
+            )
+            if result.returncode:
+                fail("Sélection annulée.")
+            selected_id = result.stdout.split("\t", 1)[0]
+            return next(row for row in rows if row["id"] == selected_id)
+    print("ID\tEXERCICE\tNIVEAU\tCOUVERTURE\tSOURCES")
+    print("\n".join(map(label, rows)))
+    fail("Plusieurs résultats. Utilisez `--id IDENTIFIANT` (ou lancez dans un terminal avec fzf).")
+
+
+def print_item(item: dict, index: int, total: int) -> None:
+    print(f"\n── {index}/{total} · {item['source']} ──\n")
+    print(item_text(item).rstrip())
+
+
+def show(row: dict, category: str = "subjects") -> None:
+    print(f"{row['name']} — {', '.join(row['levels']) or '?'} — {', '.join(row['repos'])}")
+    items = row[category]
+    if not items:
+        if category == "subjects":
+            print("Aucun énoncé détecté pour cet exercice. Lancez `42ex files NOM` puis `42ex refresh` après ajout d'une source.")
+        else:
+            print("Aucune correction détectée pour cet exercice.")
+        return
+    for index, item in enumerate(items, 1):
+        print_item(item, index, len(items))
+
+
+def show_files(row: dict) -> None:
+    print(f"{row['name']} — inventaire associé")
+    for title, key in (("ÉNONCÉS", "subjects"), ("CORRECTIONS", "solutions"), ("RESSOURCES", "resources")):
+        print(f"\n{title} ({len(row[key])})")
+        for item in row[key]:
+            print(f"  {item['path']}")
+
+
+def workspace(row: dict, args: argparse.Namespace) -> None:
+    name = re.sub(r"[^a-zA-Z0-9_.-]", "_", row["name"]).strip(".") or "exercise"
+    target = (Path(tempfile.mkdtemp(prefix="42ex-")) / name) if args.temp else Path(args.workdir).expanduser() / name
+    if target.exists():
+        fail(f"Le dossier existe déjà : {target}. Choisissez `--workdir` ou `--temp`.")
+    target.mkdir(parents=True)
+    if row["subjects"]:
+        subject_dir = target / "enonce"
+        subject_dir.mkdir()
+        for number, item in enumerate(row["subjects"], 1):
+            source = Path(item["path"])
+            if source.is_file():
+                shutil.copy2(source, subject_dir / f"{number:02d}-{source.name}")
+    (target / ".42ex.json").write_text(json.dumps(row, ensure_ascii=False, indent=2) + "\n")
+    print(f"Dossier prêt : {target.resolve()}\nLes corrections ne sont jamais copiées dans l'espace de travail.")
+
+
+def stats(rows: list[dict]) -> None:
+    total = len(rows)
+    subjects = sum(bool(row["subjects"]) for row in rows)
+    solutions = sum(bool(row["solutions"]) for row in rows)
+    complete = sum(bool(row["subjects"] and row["solutions"]) for row in rows)
+    print(f"Exercices indexés       : {total}")
+    print(f"Avec énoncé             : {subjects} ({subjects / total:.0%})" if total else "Avec énoncé             : 0")
+    print(f"Avec correction         : {solutions} ({solutions / total:.0%})" if total else "Avec correction         : 0")
+    print(f"Énoncé + correction     : {complete} ({complete / total:.0%})" if total else "Énoncé + correction     : 0")
+    print(f"Énoncés individuels     : {sum(len(row['subjects']) for row in rows)}")
+    print(f"Fichiers de correction  : {sum(len(row['solutions']) for row in rows)}")
+    missing = [row["name"] for row in rows if not row["subjects"] and row["solutions"]]
+    if missing:
+        print(f"\nSans énoncé ({len(missing)}) :")
+        print("  " + ", ".join(missing[:80]) + ("…" if len(missing) > 80 else ""))
+
+
+def doctor(args: argparse.Namespace, rows: list[dict]) -> None:
+    print(f"Configuration : {config_path(args)}")
+    print(f"Index         : {INDEX}")
+    for root in roots(args):
+        print(f"Source OK     : {root}")
+    print(f"fzf           : {shutil.which('fzf') or 'absent (sélection interactive désactivée)'}")
+    print(f"bat           : {shutil.which('bat') or 'absent (aperçu sans coloration)'}")
+    print(f"pdftotext     : {shutil.which('pdftotext') or 'absent (extraction PDF désactivée)'}")
+    print(f"Index         : {len(rows)} exercices chargés")
+
+
+def manage_sources(args: argparse.Namespace) -> None:
+    config = config_path(args)
+    config.parent.mkdir(parents=True, exist_ok=True)
+    if not config.exists():
+        config.write_text("# Un chemin de dépôt par ligne ; ~ et variables $VAR acceptés.\n")
+    if args.command == "add":
+        if not args.query:
+            fail("Usage : 42ex add /chemin/du/repo")
+        path = Path(args.query).expanduser().resolve()
+        if not path.is_dir() or "\n" in str(path):
+            fail("Le chemin doit désigner un dossier existant.")
+        current = roots(args)
+        if path not in current:
+            with config.open("a") as stream:
+                stream.write(str(path) + "\n")
+            INDEX.unlink(missing_ok=True)
+        print(f"Source ajoutée : {path}")
+    elif args.command == "sources":
+        for path in roots(args):
+            print(path)
+    else:
+        print(f"Configuration prête : {config}")
+
+
+def parser() -> argparse.ArgumentParser:
+    result = argparse.ArgumentParser(
+        description="Rechercher, lire et pratiquer les exercices 42 locaux (sujets + corrections).",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Exemples:
+  42ex                          ouvrir la bibliothèque interactive
+  42ex ft_split                 afficher le sujet
+  42ex solution ft_split        afficher les corrections
+  42ex list --level 3           parcourir le niveau 3
+  42ex random --level 2         tirer un exercice complet
+  42ex work pgcd                créer ./rendu/pgcd sans correction
+  42ex stats                    mesurer la couverture de l'index
+  42ex refresh                  rescanner les dépôts et extraire les PDF""",
+    )
+    result.add_argument("command", nargs="?", default="browse")
+    result.add_argument("query", nargs="?")
+    result.add_argument("--config", help="fichier contenant les chemins des sources")
+    result.add_argument("--level", "--niveau", dest="level", help="filtrer par niveau/module/examen")
+    result.add_argument("--repo", help="filtrer par nom de dépôt")
+    result.add_argument("--id", help="identifiant affiché par list")
+    result.add_argument("--with-subject", action="store_true", help="exiger un énoncé")
+    result.add_argument("--with-solution", action="store_true", help="exiger une correction")
+    result.add_argument("--refresh", action="store_true", help="forcer la reconstruction de l'index")
+    result.add_argument("--work", action="store_true", help="créer aussi un dossier de travail")
+    result.add_argument("--workdir", default="rendu", help="racine des dossiers de travail (./rendu)")
+    result.add_argument("--temp", action="store_true", help="créer le travail dans un dossier temporaire")
+    return result
+
+
+def main() -> None:
+    cli = parser()
+    args = cli.parse_args()
+    command = args.command
+    if command in {"help", "-h", "--help"}:
+        cli.print_help()
+        return
+    if command in {"init", "add", "sources", "repos"}:
+        if command == "repos":
+            args.command = "sources"
+        manage_sources(args)
+        return
+    known = {"browse", "list", "index", "random", "work", "solution", "show", "files", "stats", "doctor", "refresh"}
+    if command not in known:
+        if args.query:
+            cli.error("Un seul nom est attendu ; utilisez des guillemets si nécessaire.")
+        args.query = command
+        command = "show"
+    if command in {"show", "solution", "work", "files"} and not args.query and not args.id:
+        cli.error(f"{command} attend un nom ou --id")
+    force = args.refresh or command == "refresh"
+    rows = load_index(args, force=force)
+    if command == "refresh":
+        print(f"Index reconstruit : {len(rows)} exercices — {INDEX}")
+        stats(rows)
+        return
+    if command == "stats":
+        stats(rows)
+        return
+    if command == "doctor":
+        doctor(args, rows)
+        return
+    rows = filter_rows(rows, args)
+    if command in {"list", "index"}:
+        print("ID\tEXERCICE\tNIVEAU\tCOUVERTURE\tSOURCES")
+        print("\n".join(map(label, rows)))
+        print(f"{len(rows)} exercice(s).", file=sys.stderr)
+        return
+    if command == "random":
+        complete = [row for row in rows if row["subjects"] and row["solutions"]]
+        candidates = complete or [row for row in rows if row["subjects"]]
+        if not candidates:
+            fail("Aucun exercice avec énoncé pour ces filtres.")
+        row = random.choice(candidates)
+    else:
+        row = choose(rows, args)
+    if command == "work" or args.work or args.temp:
+        workspace(row, args)
+    if command == "files":
+        show_files(row)
+    else:
+        show(row, "solutions" if command == "solution" else "subjects")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        fail("Opération annulée.")
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(str(exc))

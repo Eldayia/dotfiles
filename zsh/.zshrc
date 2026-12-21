@@ -98,8 +98,6 @@ plugins=(
     aliases
     common-aliases
 
-    colored-man-pages
-
     extract
 
     copyfile
@@ -237,8 +235,5 @@ fi
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 eval "$(atuin init zsh)"
-source ~/.config/coach-shell.zsh
+[[ -f ~/.config/coach-shell.zsh ]] && source ~/.config/coach-shell.zsh
 
-
-# Added by Antigravity CLI installer
-export PATH="/home/eldayia/.local/bin:$PATH"

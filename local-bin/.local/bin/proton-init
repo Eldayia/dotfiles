@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ROOT="/my-files"
+
+# Décommenter si tu utilises pass pour Proton Drive
+# export PROTON_DRIVE_CREDENTIALS_STORE=pass
+
+# Couleurs
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+RED='\033[0;31m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+CREATED=0
+SKIPPED=0
+
+# Vérification des dépendances
+for cmd in proton-drive jq; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        printf "${RED}Commande manquante : %s${NC}\n" "$cmd"
+        exit 1
+    fi
+done
+
+# Vérification de la connexion
+echo "Vérification de la connexion à Proton Drive..."
+
+if ! proton-drive filesystem list "$ROOT" --json >/dev/null; then
+    printf "${RED}Connexion impossible à Proton Drive.${NC}\n"
+    echo "Exécute : proton-drive auth login"
+    exit 1
+fi
+
+# Création sécurisée d'un dossier
+create_folder() {
+    local path="$1"
+    local parent="${path%/*}"
+    local name="${path##*/}"
+    local folders
+
+    folders=$(proton-drive filesystem list \
+        "$parent" --type folder --json)
+
+    if jq -e --arg name "$name" \
+        'any(.[]; .name.ok == true and .name.value == $name)' \
+        <<< "$folders" >/dev/null; then
+
+        printf "${YELLOW}[EXISTE]${NC} %s\n" "$path"
+        SKIPPED=$((SKIPPED + 1))
+    else
+        proton-drive filesystem create-folder \
+            "$parent" "$name" --json >/dev/null
+
+        printf "${GREEN}[CRÉÉ]${NC} %s\n" "$path"
+        CREATED=$((CREATED + 1))
+    fi
+}
+
+# Arborescence Proton Drive
+FOLDERS=(
+    "00_Inbox"
+
+    "01_Administration"
+    "01_Administration/Identité"
+    "01_Administration/Impôts"
+    "01_Administration/Banque"
+    "01_Administration/Assurances"
+    "01_Administration/Logement"
+    "01_Administration/France Travail"
+
+    "02_Santé"
+    "02_Santé/Comptes rendus"
+    "02_Santé/Ordonnances"
+    "02_Santé/Dossiers médicaux"
+
+    "03_Études"
+    "03_Études/42 Paris"
+    "03_Études/Certifications"
+    "03_Études/Diplômes"
+
+    "04_Professionnel"
+    "04_Professionnel/CV"
+    "04_Professionnel/Emplois"
+    "04_Professionnel/Freelance"
+
+    "05_Personnel"
+    "05_Personnel/Photos"
+    "05_Personnel/Souvenirs"
+    "05_Personnel/Documents privés"
+
+    "06_Matériel"
+    "06_Matériel/Factures"
+    "06_Matériel/Garanties"
+    "06_Matériel/Inventaire"
+
+    "07_Backups"
+    "07_Backups/VPS"
+    "07_Backups/VPS/Docker"
+    "07_Backups/VPS/PostgreSQL"
+    "07_Backups/VPS/MariaDB"
+    "07_Backups/VPS/Forgejo"
+    "07_Backups/VPS/Vaultwarden"
+    "07_Backups/Nextcloud"
+    "07_Backups/Obsidian"
+    "07_Backups/Laptop"
+    "07_Backups/Desktop"
+    "07_Backups/Hermes"
+    "07_Backups/OpenCode"
+
+    "08_Sécurité"
+    "08_Sécurité/Recovery"
+    "08_Sécurité/Clés chiffrées"
+    "08_Sécurité/Procédures de restauration"
+
+    "99_Archives"
+)
+
+printf "\n${BLUE}=== Initialisation de Proton Drive ===${NC}\n\n"
+
+for folder in "${FOLDERS[@]}"; do
+    create_folder "$ROOT/$folder"
+done
+
+printf "\n${GREEN}=== Initialisation terminée ===${NC}\n"
+printf "Dossiers créés       : %s\n" "$CREATED"
+printf "Dossiers existants  : %s\n" "$SKIPPED"
+printf "Total               : %s\n" "${#FOLDERS[@]}"
+

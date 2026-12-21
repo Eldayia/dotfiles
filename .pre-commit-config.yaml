@@ -15,5 +15,4 @@ repos:
         name: Vérifier les scripts shell
         entry: shellcheck -x -S warning
         language: system
-        types: [shell]
-        exclude: ^(zsh|fish)/
+        types_or: [bash, sh]

@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""coach — ton coach 42 dans ta poche, version complète.
+
+Modes :
+  coach <projet> <cmd...>    exécute la commande, envoie sortie+exit au coach
+  coach run <cmd...>         idem, projet déduit du dossier courant
+  ... | coach [projet]       mode pipe (COACH_EXIT_CODE pour forcer le code)
+  coach hook <cmd> <exit>    appelé par le hook zsh/bash : enregistre la commande
+
+Contexte (si coachd tourne) : fichiers récemment modifiés + dernières commandes
+sont joints automatiquement pour que le coach comprenne ce que tu fais.
+
+Config : ~/.config/coach.env (COACH_SECRET, COACH_URL, COACH_SSH_DEST).
+Relais : vps:~/coach-relay (filtre + API Nous Portal + webhook Discord).
+  coach ping   teste la liaison    coach test   force un message sur #coach
+"""
+import getpass
+import hashlib
+import hmac
+import json
+import os
+import shlex
+import subprocess
+import sys
+import time
+
+
+def _load_env(path=os.path.expanduser("~/.config/coach.env")):  # noqa: B008 (évalué une fois, voulu)
+    """Lit ~/.config/coach.env (KEY=VALUE) ; l'environnement a priorité."""
+    cfg = {}
+    try:
+        with open(path) as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    cfg[k.strip()] = v.strip().strip('"\'')
+    except OSError:
+        pass
+    return lambda k, d="": os.environ.get(k) or cfg.get(k) or d
+
+
+_cfg = _load_env()
+SECRET = _cfg("COACH_SECRET")
+URL = _cfg("COACH_URL", "http://127.0.0.1:8644/webhooks/coach-coding")
+SSH_DEST = _cfg("COACH_SSH_DEST", "vps")  # alias ~/.ssh/config ; vide = POST direct
+CACHE = os.path.expanduser("~/.cache/coachd")
+
+
+def warn(msg: str) -> None:
+    print(f"\033[33m[coach] {msg}\033[0m", file=sys.stderr)
+
+
+def post(payload: bytes) -> bool:
+    if not SECRET:
+        warn("COACH_SECRET manquant (~/.config/coach.env) — rien envoyé")
+        return False
+    ts = str(int(time.time()))
+    sig = hmac.new(SECRET.encode(), f"{ts}.".encode() + payload,
+                   hashlib.sha256).hexdigest()
+    curl = ["curl", "-sS", "-m", "8", "-o", "/dev/null", "-w", "%{http_code}",
+            "-X", "POST", URL,
+            "-H", "Content-Type: application/json",
+            "-H", f"X-Webhook-Timestamp: {ts}",
+            "-H", f"X-Webhook-Signature-V2: {sig}",
+            "--data-binary", "@-"]
+    cmd = (["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=6", SSH_DEST,
+            " ".join(shlex.quote(a) for a in curl)] if SSH_DEST else curl)
+    try:
+        r = subprocess.run(cmd, input=payload, capture_output=True, timeout=20, check=False)
+    except Exception as e:  # noqa: BLE001 (le coach ne doit jamais casser la commande)
+        warn(f"envoi raté : {e}")
+        return False
+    code = r.stdout.decode().strip()[-3:]
+    if r.returncode == 255 and SSH_DEST:
+        warn(f"envoi raté : ssh {SSH_DEST} impossible (clé ? réseau ?)")
+    elif code in ("200", "202"):
+        return True
+    elif code == "401":
+        warn("refusé (401) : COACH_SECRET différent de celui du relais")
+    elif code == "000" or r.returncode != 0:
+        warn(f"relais injoignable ({URL}) — `docker ps` côté VPS : coach-relay tourne ?")
+    else:
+        warn(f"relais a répondu HTTP {code}")
+    return False
+
+
+def read_json(name):
+    try:
+        with open(os.path.join(CACHE, name)) as f:
+            return json.load(f)
+    except Exception:  # noqa: BLE001 (cache illisible = cache vide)
+        return {}
+
+
+def context() -> dict:
+    """Fichiers récemment modifiés (coachd) + dernières commandes (hook shell)."""
+    recent = read_json("recent.json")
+    cmds = read_json("cmds.json")
+    return {
+        "recent_files": [str(f) for f in (recent.get("recent") or [])][:5],
+        "last_cmds": [f"{c} [{ec}]" for c, ec in (cmds.get("cmds") or [])][:3],
+        "ctx_project": recent.get("project") or "",
+    }
+
+
+def cmd_hook(cmd: str, ec: int) -> None:
+    os.makedirs(CACHE, exist_ok=True)
+    path = os.path.join(CACHE, "cmds.json")
+    try:
+        with open(path) as f:
+            data = json.load(f)
+    except Exception:  # noqa: BLE001 (cache illisible = cache vide)
+        data = {}
+    lst = [c for c in (data.get("cmds") or []) if isinstance(c, list)]
+    lst = (lst[-2:] + [[cmd[:150], ec]])[-3:]
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump({"cmds": lst}, f)
+    os.replace(tmp, path)
+
+
+def build_payload(project, command, exit_code, output) -> bytes:
+    machine = os.environ.get("COACH_MACHINE") or \
+        f"{getpass.getuser()}@{os.uname().nodename}"
+    ctx = context()
+    if project == "@auto":
+        project = ctx["ctx_project"] or os.path.basename(os.getcwd())
+    return json.dumps({
+        "event_type": "build",
+        "machine": machine,
+        "project": str(project)[:60],
+        "command": str(command)[:120],
+        "exit_code": int(exit_code),
+        "output": output[-4000:],
+        "recent_files": ctx["recent_files"],
+        "last_cmds": ctx["last_cmds"],
+    }).encode()
+
+
+def run_and_send(project, cmd):
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    output = proc.stdout + proc.stderr
+    sys.stdout.write(output)
+    post(build_payload(project, " ".join(cmd), proc.returncode, output))
+    return proc.returncode
+
+
+def main() -> None:
+    args = sys.argv[1:]
+
+    if args[:1] == ["hook"]:
+        if len(args) >= 3:
+            cmd_hook(" ".join(args[1:-1]), int(args[-1]))
+        return
+
+    if args[:1] in (["ping"], ["test"]):
+        # coach ping : vérifie la liaison ; coach test : force un message sur #coach
+        if args[0] == "ping":
+            ok = post(json.dumps({"event_type": "ping"}).encode())
+        else:
+            p = json.loads(build_payload("test", "make", 2,
+                                         "main.c:12: error: 'i' undeclared"))
+            p["event_type"] = "test"
+            ok = post(json.dumps(p).encode())
+        print("[coach] OK" if ok else "[coach] KO")
+        sys.exit(0 if ok else 1)
+
+    if args[:1] == ["run"]:
+        # coach run <cmd...> : projet déduit du contexte/dossier
+        if len(args) < 2:
+            return
+        sys.exit(run_and_send("@auto", args[1:]))
+
+    if len(args) >= 2:
+        # coach <projet> <cmd...>
+        sys.exit(run_and_send(args[0], args[1:]))
+
+    # mode pipe : ... | coach [projet]
+    project = args[0] if args else "@auto"
+    output = sys.stdin.read()
+    if not output.strip():
+        return
+    exit_code = int(os.environ.get("COACH_EXIT_CODE", "1"))
+    post(build_payload(project, "pipe", exit_code, output))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

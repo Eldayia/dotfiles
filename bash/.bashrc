@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 #
 # ~/.bashrc
 #
@@ -12,5 +13,5 @@ PS1='[\u@\h \W]\$ '
 eval "$(atuin init bash)"
 
 
-# Added by Antigravity CLI installer
-export PATH="/home/eldayia/.local/bin:$PATH"
+# Scripts utilisateur (local-bin, pipx, Antigravity CLI…)
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac

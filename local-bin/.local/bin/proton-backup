@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+umask 077
+
+export PROTON_DRIVE_CREDENTIALS_STORE=pass
+
+DATE=$(date +%Y-%m-%d_%H-%M-%S)
+STATE="$HOME/.local/state/proton-backup"
+REMOTE="/my-files/07_Backups/Laptop"
+CLI="/usr/local/bin/proton-drive"
+
+mkdir -p "$STATE"
+
+WORK=$(mktemp -d "$STATE/work.XXXXXX")
+trap 'rm -rf -- "$WORK"' EXIT
+
+ARCHIVE="$WORK/laptop-$DATE.tar.zst"
+
+# Configurations à sauvegarder
+DIRS=(
+    ".config/niri"
+    ".config/fish"
+    ".config/nvim"
+    ".config/kitty"
+    ".config/opencode"
+    ".local/bin"
+    ".gitconfig"
+)
+
+SOURCES=()
+
+for path in "${DIRS[@]}"; do
+    if [[ -e "$HOME/$path" ]]; then
+        SOURCES+=("$path")
+    fi
+done
+
+if (( ${#SOURCES[@]} == 0 )); then
+    echo "Aucune source disponible"
+    exit 1
+fi
+
+echo "Création de la sauvegarde..."
+
+tar --zstd -cf "$ARCHIVE" \
+    -C "$HOME" "${SOURCES[@]}"
+
+sha256sum "$ARCHIVE" | sed "s|$WORK/||" \
+    > "$ARCHIVE.sha256"
+
+echo "Envoi vers Proton Drive..."
+
+"$CLI" filesystem upload \
+    "$ARCHIVE" "$ARCHIVE.sha256" "$REMOTE" \
+    --file-conflict-strategy create-new-revision \
+    --folder-conflict-strategy merge \
+    --json > "$STATE/$DATE.json"
+
+echo "Sauvegarde terminée : $DATE"

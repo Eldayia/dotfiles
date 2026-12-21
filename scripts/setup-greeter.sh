@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+load_profile
+[[ $DESKTOP == niri-dms ]] || die "Écran de connexion DMS réservé au bureau Niri + DMS (profil $PROFILE : $DESKTOP)."
 
 echo
 echo "As-tu testé Niri avec :"

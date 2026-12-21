@@ -4,7 +4,7 @@
 
 **Un environnement Arch Linux, du premier terminal au bureau.**
 
-`Arch Linux` · `Niri-Spicy` · `DankMaterialShell` · `Ghostty` · `Fish` · `Catppuccin`
+`Arch Linux` · `CachyOS` · `Niri-Spicy` · `DankMaterialShell` · `Hyprland` · `Noctalia` · `Fish` · `Catppuccin`
 
 Configurations personnelles, logiciels et scripts de mise en place,
 réunis dans un dépôt et déployés avec **GNU Stow**.
@@ -44,6 +44,40 @@ Modifier le fichier depuis `~/.config` ou depuis le dépôt revient donc à modi
 | **Scripts perso** | `local-bin` : outils 42 (`42ex`, `norm42`, `header42`, `publish-42`), sauvegardes Obsidian/Proton, `hdr-brightness`, aperçus fzf ; `coach` : client du coach 42 (secret dans `~/.config/coach.env`, jamais versionné) |
 | **Divers** | Qalculate, chess-tui, JuhRadial (MX Master) |
 
+## 💻 Plusieurs machines
+
+Un seul dépôt et une seule branche servent aux deux PC. Chaque machine a un **profil** dans [hosts/](hosts/) :
+
+| Profil | Hostname | Système | Bureau | Paquets Stow réservés |
+| :--- | :--- | :--- | :--- | :--- |
+| [laptop](hosts/laptop.conf) | `arch` | Arch Linux | Niri-Spicy + DankMaterialShell | `niri`, `dms`, `command-center` |
+| [desktop](hosts/desktop.conf) | `cachyos` | CachyOS | Hyprland + Noctalia | `hyprland`, `noctalia` |
+
+Les scripts choisissent le profil d’après `hostnamectl hostname`. `DOTFILES_HOST=laptop` ou `DOTFILES_HOST=desktop` force un profil, par exemple avant d’avoir renommé la machine.
+
+- **Configurations** : un paquet Stow cité dans aucun profil est **commun** et déployé partout (shells, git, éditeurs, terminaux, outils CLI…). Ceux de la liste `STOW` d’un profil ne sont déployés que sur cette machine.
+- **Logiciels** : `packages/common/` sert aux deux machines, `packages/laptop/` et `packages/desktop/` complètent chacune.
+- **Système** : `SYSTEM_FILES` et `SERVICES` du profil indiquent les fichiers de `system/` et les services propres à la machine (keyd et lecteur d’empreintes sur le laptop).
+- **Une différence de quelques lignes** dans une config commune se règle dans la config elle-même, pas en la dupliquant : `includeIf` pour Git, `test (hostname) = cachyos` en Fish, `[[ $HOST == cachyos ]]` en Zsh.
+
+### Mettre en place le desktop
+
+Depuis le desktop, une fois le dépôt cloné dans `~/dotfiles` :
+
+```bash
+cd ~/dotfiles
+# 1. Importer ses configurations actuelles dans les paquets réservés
+bash scripts/import-config.sh hyprland ~/.config/hypr
+bash scripts/import-config.sh noctalia ~/.config/noctalia
+# 2. Relier les configurations communes (simulation d'abord)
+bash scripts/stow-configs.sh --check
+bash scripts/stow-configs.sh
+# 3. Compléter packages/desktop/ avec ce que signale le bilan
+bash scripts/doctor.sh
+```
+
+À l’étape 2, une config locale qui existe aussi dans le dépôt provoque un conflit (voir [Résoudre un conflit](#résoudre-un-conflit)). Pour une app partagée, garde la version du dépôt. Pour une app propre au desktop, importe-la avec `import-config.sh` et ajoute son paquet à `STOW` dans `hosts/desktop.conf`.
+
 ## 🚀 Installer son environnement
 
 ### 1 · Préparer Arch Linux
@@ -79,15 +113,16 @@ Si le dépôt est privé, authentifie-toi auprès de GitHub. Avec une clé SSH d
 
 | Fichier | À vérifier |
 | :--- | :--- |
-| [packages/pacman.txt](packages/pacman.txt) | Logiciels souhaités, noyaux, pilotes et paquets propres au matériel |
-| [packages/aur.txt](packages/aur.txt) | Logiciels AUR souhaités et disponibilité des noms |
+| [hosts/](hosts/) | Le profil de la machine : hostname, bureau, paquets Stow réservés |
+| [packages/common/](packages/common/) | Logiciels des deux machines (`pacman.txt`, `aur.txt`) |
+| `packages/<profil>/` | Noyaux, pilotes, bureau et matériel propres à la machine |
 | [git/.config/git/config](git/.config/git/config) | Ton nom et ton adresse Git |
 | [niri/.config/niri/dms/outputs.kdl](niri/.config/niri/dms/outputs.kdl) | Noms des écrans, résolution et positionnement |
 | [desktop/.config/user-dirs.dirs](desktop/.config/user-dirs.dirs) | Noms et chemins des dossiers personnels |
 
 Cette sélection correspond à une machine **Intel** et contient notamment Steam et des bibliothèques 32 bits. Active `[multilib]` dans `/etc/pacman.conf` si tu conserves ces paquets, puis effectue une mise à jour complète avec `sudo pacman -Syu`.
 
-`pacman.txt` inclut aussi des paquets issus de dépôts tiers configurés sur la machine d’origine, comme `chatgpt-bin`. Les scripts ne configurent pas ces dépôts : **un nom introuvable est signalé puis ignoré**, sans interrompre l’installation. Ajoute le dépôt correspondant ou retire la ligne.
+Les listes incluent aussi des paquets issus de dépôts tiers configurés sur la machine d’origine, comme `chatgpt-bin`. Les scripts ne configurent pas ces dépôts : **un nom introuvable est signalé puis ignoré**, sans interrompre l’installation. Ajoute le dépôt correspondant ou retire la ligne.
 
 > **Niri-Spicy fait partie de cette configuration.** Le fichier `custom/effects.kdl` utilise ses effets de flou. Remplacer simplement le paquet par Niri standard peut rendre la configuration invalide.
 
@@ -102,10 +137,10 @@ bash scripts/install-system.sh
 Le script :
 
 1. vérifie que le système est Arch et que l’utilisateur n’est pas root ;
-2. lance `sudo pacman -Syu`, puis installe les paquets de `pacman.txt` (les noms introuvables sont signalés et écartés) ;
+2. lance `sudo pacman -Syu`, puis installe les paquets `pacman.txt` commun et du profil (les noms introuvables sont signalés et écartés) ;
 3. compile et installe `paru` s’il est absent ;
 4. installe `niri-spicy-git` et vérifie qu’il fournit la dépendance `niri` ;
-5. installe `dux-shell` (DMS), puis les paquets de `aur.txt` encore disponibles dans l’AUR ;
+5. sur le laptop seulement, installe `dux-shell` (DMS), puis, partout, les paquets `aur.txt` encore disponibles dans l’AUR ;
 6. active NetworkManager, Bluetooth, `power-profiles-daemon`, smartd, Ollama, keyd et `fstrim.timer` (une unité absente est signalée, pas bloquante) ;
 7. installe les fichiers de `system/etc` : remappage keyd de Super gauche et règle udev du lecteur d’empreintes ;
 8. crée les dossiers XDG.
@@ -200,16 +235,17 @@ Tous les exemples se lancent avec **Bash**, même lorsque ton shell habituel est
 | :--- | :--- | :--- |
 | [install-system.sh](scripts/install-system.sh) | Après le premier démarrage d’Arch | Paquets Pacman/AUR et services système |
 | [stow-configs.sh](scripts/stow-configs.sh) | Avant l’initialisation, puis après ajout de configurations | Simulation et déploiement de tous les paquets Stow détectés (`--check` : simulation seule) |
-| [doctor.sh](scripts/doctor.sh) | À tout moment, avant un commit | Bilan sans modification : conflits et liens cassés, fichiers non suivis, écart des listes de paquets, nouveaux dossiers `~/.config` |
+| [import-config.sh](scripts/import-config.sh) | Versionner une config existante | Déplace un dossier de `$HOME` dans un paquet Stow, puis le relie |
+| [doctor.sh](scripts/doctor.sh) | À tout moment, avant un commit | Bilan sans modification, pour le profil courant : conflits et liens cassés, fichiers non suivis, écart des listes de paquets, nouveaux dossiers `~/.config` |
 | [setup-user.sh](scripts/setup-user.sh) | Initialisation de l’utilisateur | Shell, DMS, liens, Nautilus et validations |
-| [setup-greeter.sh](scripts/setup-greeter.sh) | Une fois Niri testé | Écran de connexion greetd/DMS |
+| [setup-greeter.sh](scripts/setup-greeter.sh) | Laptop, une fois Niri testé | Écran de connexion greetd/DMS |
 | [setup-nautilus.sh](scripts/setup-nautilus.sh) | Installation ou modification des actions Nautilus | Stow du paquet Nautilus, puis application des préférences |
 | [setup-snapper.sh](scripts/setup-snapper.sh) | Après installation de Snapper, avec sudo | Instantanés racine Btrfs et rétention |
-| [setup-dms-plugins.sh](scripts/setup-dms-plugins.sh) | Restaurer Phone Connect, Intel GPU Monitor et Command Runner | Versions verrouillées, préférences et widgets DMS |
+| [setup-dms-plugins.sh](scripts/setup-dms-plugins.sh) | Laptop : restaurer Phone Connect, Intel GPU Monitor et Command Runner | Versions verrouillées, préférences et widgets DMS |
 | [setup-dev-tools.sh](scripts/setup-dev-tools.sh) | Initialiser le dépôt et Neovim | Hooks pre-commit (gitleaks, ruff, shellcheck) et plugins Neovim aux versions de `lazy-lock.json` |
 | [setup-ides.sh](scripts/setup-ides.sh) | Restaurer VSCodium, Zed et CLion | Extensions, plugin Catppuccin et configurations Stow |
 
-Les fonctions communes (affichage, lecture des listes, activation des services, détection des paquets Stow) sont dans [lib.sh](scripts/lib.sh).
+Les fonctions communes (affichage, lecture des listes, activation des services, détection des paquets Stow, profils machine) sont dans [lib.sh](scripts/lib.sh).
 
 ## 🔗 Utiliser Stow au quotidien
 
@@ -296,7 +332,7 @@ stow --target="$HOME" --simulate mon-app
 stow --target="$HOME" mon-app
 ```
 
-Ajoute également le logiciel à `packages/pacman.txt` ou `packages/aur.txt`, selon sa provenance. Un paquet contenant uniquement `.local` (comme `local-bin` ou `coach`) est détecté comme les autres.
+Ajoute également le logiciel à `pacman.txt` ou `aur.txt`, dans `packages/common/` ou dans le dossier de la machine. Si la config ne concerne qu’une machine, ajoute le paquet Stow à `STOW` dans son profil `hosts/`. `bash scripts/import-config.sh mon-app ~/.config/mon-app` fait le déplacement et le lien en une fois. Un paquet contenant uniquement `.local` (comme `local-bin` ou `coach`) est détecté comme les autres.
 
 Pour savoir quoi ajouter, `bash scripts/doctor.sh` liste les dossiers de `~/.config` apparus depuis le dernier tri. Versionne-les dans un nouveau paquet, ou ajoute leur nom à [packages/unmanaged.txt](packages/unmanaged.txt) s’il s’agit d’état d’application (comptes, caches, profils).
 

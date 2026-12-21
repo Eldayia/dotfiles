@@ -95,4 +95,4 @@ un fichier à un appareil déjà associé.
 
 Les recettes AUR ont été examinées et compilées localement dans
 ~/.cache/nautilus-build. Les dépendances AUR python-pysvn et python-pycxx figurent
-aussi dans packages/aur.txt pour rendre l’installation explicite.
+aussi dans packages/common/aur.txt pour rendre l’installation explicite.

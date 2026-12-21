@@ -1,0 +1,20 @@
+# Paquets propres au laptop (Intel, empreintes, Niri-Spicy + DMS, noyaux Arch).
+brightnessctl
+dux-shell
+efibootmgr
+fprintd
+greetd
+intel-gpu-tools
+intel-media-driver
+intel-npu-driver
+intel-ucode
+keyd
+linux
+linux-headers
+linux-lts
+linux-lts-headers
+mkinitcpio
+sof-firmware
+vpl-gpu-rt
+vulkan-intel
+xdg-desktop-portal-gnome

@@ -4,15 +4,17 @@
 set -Eeuo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-[[ -f /etc/arch-release ]] || die "Ce script est prévu pour Arch Linux."
+has pacman || die "Ce script est prévu pour Arch Linux ou une dérivée (CachyOS…)."
 ((EUID != 0)) || die "Lance ce script avec ton utilisateur normal, sans sudo."
+load_profile
+info "Profil : $PROFILE ($DESKTOP)"
 
 section "Mise à jour du système"
 sudo pacman -Syu
 
-section "Paquets officiels (packages/pacman.txt)"
+section "Paquets officiels (packages/{common,$PROFILE}/pacman.txt)"
 # DMS (dux-shell) est installé plus bas, après son fournisseur niri-spicy-git.
-mapfile -t official < <(read_list "$ROOT/packages/pacman.txt" | grep -vx 'dux-shell')
+mapfile -t official < <(package_list pacman | grep -vx 'dux-shell')
 missing=()
 for package in "${official[@]}"; do
     pacman -Si "$package" >/dev/null 2>&1 || pacman -Sg "$package" >/dev/null 2>&1 || missing+=("$package")
@@ -33,16 +35,18 @@ else
     (cd "$build_dir/paru" && makepkg -si)
 fi
 
-section "Niri-Spicy puis DMS"
-paru -S --needed niri-spicy-git
-# Sans ce garde-fou, pacman remplacerait Niri-Spicy par Niri vanilla en installant DMS.
-pacman -T niri >/dev/null 2>&1 ||
-    die "niri-spicy-git ne fournit pas la dépendance 'niri' : installation de dux-shell annulée."
-ok "niri-spicy-git fournit niri"
-sudo pacman -S --needed dux-shell
+if [[ $DESKTOP == niri-dms ]]; then
+    section "Niri-Spicy puis DMS"
+    paru -S --needed niri-spicy-git
+    # Sans ce garde-fou, pacman remplacerait Niri-Spicy par Niri vanilla en installant DMS.
+    pacman -T niri >/dev/null 2>&1 ||
+        die "niri-spicy-git ne fournit pas la dépendance 'niri' : installation de dux-shell annulée."
+    ok "niri-spicy-git fournit niri"
+    sudo pacman -S --needed dux-shell
+fi
 
-section "Paquets AUR (packages/aur.txt)"
-mapfile -t aur < <(read_list "$ROOT/packages/aur.txt")
+section "Paquets AUR (packages/{common,$PROFILE}/aur.txt)"
+mapfile -t aur < <(package_list aur)
 # Un seul nom inconnu ferait échouer toute la transaction : on l'écarte avec un avertissement.
 mapfile -t available < <(paru -Si "${aur[@]}" 2>/dev/null | awk -F' *: ' '$1 == "Name" {print $2}')
 mapfile -t unknown < <(comm -23 <(printf '%s\n' "${aur[@]}" | sort -u) <(printf '%s\n' "${available[@]}" | sort -u))
@@ -51,24 +55,29 @@ mapfile -t unknown < <(comm -23 <(printf '%s\n' "${aur[@]}" | sort -u) <(printf 
 
 section "Services système"
 enable_units NetworkManager.service bluetooth.service power-profiles-daemon.service \
-    smartd.service ollama.service keyd.service
+    smartd.service ollama.service "${SERVICES[@]}"
 enable_units --no-now fstrim.timer
 
-section "Fichiers système (system/etc)"
-# keyd : appui court sur Super gauche = F24 (Command Center), appui long = Super.
-sudo install -Dm644 "$ROOT/system/etc/keyd/command-center.conf" /etc/keyd/command-center.conf
-has keyd && sudo keyd reload
-# Le lecteur d'empreintes ELAN décroche parfois de l'USB au premier login sinon.
-sudo install -Dm644 "$ROOT/system/etc/udev/rules.d/90-elan-fprint-nosuspend.rules" \
-    /etc/udev/rules.d/90-elan-fprint-nosuspend.rules
-sudo udevadm control --reload
-sudo udevadm trigger --subsystem-match=usb --action=add
-ok "keyd et udev"
+if ((${#SYSTEM_FILES[@]})); then
+    section "Fichiers système (system/, profil $PROFILE)"
+    for file in "${SYSTEM_FILES[@]}"; do
+        sudo install -Dm644 "$ROOT/system/$file" "/$file" && ok "/$file"
+    done
+    [[ " ${SYSTEM_FILES[*]} " == *" etc/keyd/"* ]] && has keyd && sudo keyd reload
+    if [[ " ${SYSTEM_FILES[*]} " == *" etc/udev/"* ]]; then
+        sudo udevadm control --reload
+        sudo udevadm trigger --subsystem-match=usb --action=add
+    fi
+fi
 
 section "Dossiers utilisateur"
 xdg-user-dirs-update
 
 section "Terminé"
-info "Niri : $(niri --version 2>/dev/null || echo '?')"
-info "DMS  : $(dms version 2>/dev/null || echo '?')"
+if [[ $DESKTOP == niri-dms ]]; then
+    info "Niri : $(niri --version 2>/dev/null || echo '?')"
+    info "DMS  : $(dms version 2>/dev/null || echo '?')"
+else
+    info "Hyprland : $(hyprctl version -j 2>/dev/null | jq -r .tag 2>/dev/null || echo '?')"
+fi
 info "Étape suivante : bash $ROOT/scripts/stow-configs.sh"

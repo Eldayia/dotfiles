@@ -15,7 +15,6 @@ bear
 bind
 bluez
 bluez-utils
-brightnessctl
 btop
 btrfs-assistant
 btrfs-progs
@@ -39,10 +38,8 @@ docker
 docker-compose
 duf
 dust
-dux-shell
 easyeffects
 edk2-ovmf
-efibootmgr
 entr
 eza
 fastfetch
@@ -52,7 +49,6 @@ ffmpegthumbnailer
 file-roller
 fish
 flatpak
-fprintd
 fuse-overlayfs
 fwupd
 fzf
@@ -76,7 +72,6 @@ gnome-text-editor
 go
 goverlay
 gparted
-greetd
 grim
 gst-libav
 gst-plugins-bad
@@ -92,17 +87,12 @@ hyprpolkitagent
 imagemagick
 inetutils
 inkscape
-intel-gpu-tools
-intel-media-driver
-intel-npu-driver
-intel-ucode
 iperf3
 jdk-openjdk
 jless
 jq
 kdeconnect
 kdenlive
-keyd
 kitty
 krita
 kvantum
@@ -116,11 +106,7 @@ libreoffice-fresh
 libreoffice-fresh-fr
 libva-utils
 libvirt
-linux
 linux-firmware
-linux-headers
-linux-lts
-linux-lts-headers
 lld
 lldb
 llvm
@@ -139,7 +125,6 @@ meld
 mesa
 mesa-utils
 meson
-mkinitcpio
 mtr
 nano
 nautilus
@@ -221,7 +206,6 @@ slurp
 smartmontools
 snap-pac
 snapper
-sof-firmware
 sshfs
 starship
 steam
@@ -260,8 +244,6 @@ virt-install
 virt-manager
 virt-viewer
 vivid
-vpl-gpu-rt
-vulkan-intel
 vulkan-tools
 wev
 wget
@@ -277,7 +259,6 @@ wl-mirror
 wpa_supplicant
 wtype
 xdg-desktop-portal
-xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 xdg-user-dirs
 xdg-utils

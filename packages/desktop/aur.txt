@@ -1,0 +1,2 @@
+# Paquets AUR propres au desktop. Lancer scripts/doctor.sh sur le desktop
+# pour compléter ces listes avec ce qui y est réellement installé.

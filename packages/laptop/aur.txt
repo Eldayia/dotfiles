@@ -1,0 +1,6 @@
+# Paquets AUR propres au laptop.
+greetd-dms-greeter-bin
+libfprint-git
+niri-spicy-git
+walker-bin
+xwayland-satellite-git

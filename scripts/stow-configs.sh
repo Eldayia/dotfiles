@@ -5,6 +5,7 @@
 set -Eeuo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 has stow || die "stow introuvable : sudo pacman -S stow"
+load_profile
 
 check=0
 [[ ${1-} == --check ]] && check=1 && shift
@@ -37,7 +38,7 @@ run_stow() {
     fi
 }
 
-section "Simulation (${#packages[@]} paquets)"
+section "Simulation (${#packages[@]} paquets, profil $PROFILE)"
 run_stow --simulate || die "Conflit Stow : voir « Résoudre un conflit » dans le README, puis relancer."
 ok "aucun conflit"
 ((check)) && exit 0

@@ -5,6 +5,8 @@
 set -Eeuo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 ((EUID != 0)) || die "Lance ce script avec ton utilisateur normal, sans sudo."
+load_profile
+info "Profil : $PROFILE ($DESKTOP)"
 
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 
@@ -44,17 +46,21 @@ has pkgfile && sudo pkgfile -u
 has bat && bat cache --build >/dev/null && ok "cache bat"
 has tldr && tldr --update && ok "pages tldr"
 
-section "DMS / Niri"
-if has dms; then
-    # La configuration Niri vient du dépôt : DMS ne doit compléter que ce qui manque.
-    skip=()
-    [[ -e $HOME/.config/niri/config.kdl ]] && skip=(--skip-existing)
-    dms setup headless --compositor niri --terminal kitty "${skip[@]}"
-else
-    warn "dms introuvable, étape ignorée"
+steps=(setup-nautilus setup-dev-tools setup-ides)
+if [[ $DESKTOP == niri-dms ]]; then
+    section "DMS / Niri"
+    if has dms; then
+        # La configuration Niri vient du dépôt : DMS ne doit compléter que ce qui manque.
+        skip=()
+        [[ -e $HOME/.config/niri/config.kdl ]] && skip=(--skip-existing)
+        dms setup headless --compositor niri --terminal kitty "${skip[@]}"
+    else
+        warn "dms introuvable, étape ignorée"
+    fi
+    steps+=(setup-dms-plugins setup-command-center)
 fi
 
-for step in setup-nautilus setup-dms-plugins setup-command-center setup-dev-tools setup-ides; do
+for step in "${steps[@]}"; do
     section "${step#setup-}"
     bash "$ROOT/scripts/$step.sh"
 done
@@ -82,9 +88,12 @@ fi
 section "Validation"
 if has zsh; then zsh -n "$HOME/.zshrc" && ok ".zshrc"; fi
 if has fish; then fish --no-execute "$HOME/.config/fish/config.fish" && ok "config.fish"; fi
-if has niri; then niri validate && ok "Niri"; fi
+if [[ $DESKTOP == niri-dms ]] && has niri; then niri validate && ok "Niri"; fi
+if [[ $DESKTOP == hyprland-* ]] && has Hyprland; then Hyprland --verify-config >/dev/null && ok "Hyprland"; fi
 
 section "Terminé"
 info "Déconnecte-toi puis reconnecte-toi pour appliquer le shell, les groupes et l'environnement."
-info "Tester Niri depuis un TTY : niri-session -l"
-info "Puis l'écran de connexion : bash $ROOT/scripts/setup-greeter.sh"
+if [[ $DESKTOP == niri-dms ]]; then
+    info "Tester Niri depuis un TTY : niri-session -l"
+    info "Puis l'écran de connexion : bash $ROOT/scripts/setup-greeter.sh"
+fi

@@ -8,6 +8,8 @@
 set -Eeuo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$ROOT"
+load_profile
+info "Profil : $PROFILE ($DESKTOP)"
 issues=0
 # Comme read_list, mais garde les espaces internes (« Proton Pass »).
 read_list_raw() { [[ -f $1 ]] && sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$1"; }
@@ -34,11 +36,11 @@ for file in "${untracked[@]}"; do flag "non suivi : $file"; done
 
 section "Paquets"
 if has pacman; then
-    listed="$(cat <(read_list packages/pacman.txt) <(read_list packages/aur.txt) | sort -u)"
+    listed="$(cat <(package_list pacman) <(package_list aur) | sort -u)"
     # Paquets -debug : sous-produits de compilation, jamais à réinstaller.
     mapfile -t unlisted < <(comm -23 <(pacman -Qqe | grep -v -- '-debug$' | sort) <(echo "$listed"))
     mapfile -t uninstalled < <(comm -13 <(pacman -Qq | sort) <(echo "$listed"))
-    mapfile -t misplaced < <(comm -12 <(read_list packages/aur.txt | sort) <(pacman -Qqn | sort))
+    mapfile -t misplaced < <(comm -12 <(package_list aur) <(pacman -Qqn | sort))
     ((${#unlisted[@]})) && flag "installés mais absents des listes : ${unlisted[*]}"
     ((${#uninstalled[@]})) && flag "listés mais pas installés : ${uninstalled[*]}"
     ((${#misplaced[@]})) && flag "dans aur.txt mais venant des dépôts officiels : ${misplaced[*]}"

@@ -74,3 +74,14 @@ bindkey '^[u' _haste_execute
 # F1 : tldr de la commande en cours (Alt+H : manuel, via run-help)
 bindkey '^[OP' _tldr_current
 bindkey '^[[11~' _tldr_current
+
+
+# ============================================================
+# ATUIN
+#
+# Ctrl+R historique, Alt+F reprise des conversations IA.
+# Ctrl+T reste au sélecteur de fichiers de fzf
+# (bind_ai_resume = false dans atuin/config.toml).
+# ============================================================
+
+bindkey '^[f' atuin-ai-resume

@@ -5,7 +5,7 @@ alias disk duf
 alias usage dust
 alias processes procs
 alias ff fastfetch
-alias watch viddy
+command -q viddy; and alias watch viddy
 
 # Réseau
 alias ports 'ss -tulpn'

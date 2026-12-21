@@ -21,24 +21,25 @@ function __fzf_complete --description 'Tab : complétion dans fzf avec aperçu'
     else
         set -l words (commandline -xpc)
         set -l preview complete-preview '{1}'
+        set -l label commandes
         if test (count $words) -gt 0
             set -a preview (string escape -- $words[1..2])
+            set label (string join ' ' -- $words[1..2])
         end
 
+        # Thème, aperçu et raccourcis (Ctrl+/ : aperçu, Maj+↑↓ : défiler) : ~/.config/fzf/fzfrc
         set value (
             __fzf_complete_lines $candidates \
                 | fzf --ansi \
-                    --height=50% \
-                    --layout=reverse \
-                    --border \
-                    --cycle \
+                    --height=60% \
                     --delimiter=\t \
                     --with-nth=2,3 \
                     --accept-nth=1 \
                     --tabstop=4 \
+                    --border-label=" $label " \
                     --prompt="❯ $(commandline -ct)" \
                     --preview="$preview" \
-                    --preview-window='right,55%,wrap,<70(down,45%,wrap)' \
+                    --bind='focus:transform-preview-label:printf " %s " {1}' \
                 | string split -f1 \t
         )
         if test -z "$value"

@@ -1,3 +1,7 @@
+# Ctrl+T reste au sélecteur de fichiers de fzf ; la reprise des
+# conversations IA est liée à Alt+F dans les configs fish et zsh.
+bind_ai_resume = false
+
 search_mode = "daemon-fuzzy"
 
 filter_mode = "global"

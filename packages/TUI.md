@@ -26,7 +26,7 @@ Les raccourcis sont dans niri/.config/niri/custom/tui.kdl.
 
 ## Outils CLI
 
-Paquets officiels, sauf topgrade-bin et viddy-bin (AUR). Configs Stow : bat, git (delta),
+Paquets officiels, sauf topgrade-bin et viddy (AUR). Configs Stow : bat, fzf, git (delta),
 mise, navi, pueue, starship, tealdeer, television, topgrade.
 
 | Commande / raccourci | Outil | Rôle |
@@ -36,6 +36,7 @@ mise, navi, pueue, starship, tealdeer, television, topgrade.
 | `cat`, aperçus fzf | bat | Thème Catppuccin Mocha ; après changement : `bat cache --build` |
 | `tldr` | tealdeer | Pages fr puis en, mises à jour hebdomadaires |
 | Alt+T, `tv` | television | Finder par canaux ; Ctrl+T reste à fzf, Ctrl+R à Atuin |
+| Ctrl+R, Alt+F | atuin | Historique ; Alt+F reprend une conversation IA (`bind_ai_resume = false` laisse Ctrl+T à fzf) |
 | Ctrl+G, `navi` | navi | Aide-mémoire ; cheats perso dans navi/.config/navi/cheats |
 | `mise use node@22` | mise | Versions d’outils par projet (mise.toml) |
 | `sd 'avant' 'après' f` | sd | Remplacement de texte |
@@ -51,6 +52,19 @@ mise, navi, pueue, starship, tealdeer, television, topgrade.
 | `watch` | viddy | `watch` avec historique et diff |
 | `pq` | pueue | File de tâches ; démon pueued.service (utilisateur) |
 | `up` | topgrade | Mise à jour globale (paru, flatpak, omz, Lazy.nvim, dépôt dotfiles) |
+| Tab, Ctrl+T, Alt+C | fzf | Thème Catppuccin commun (fzf/.config/fzf/fzfrc) ; Ctrl+/ masque l'aperçu, Maj+↑↓ le fait défiler |
+| aperçus fzf | complete-preview | Option → manuel, commande → tldr, image, PDF, vidéo, archive, JSON, binaire, branche git, processus, service, paquet, hôte ssh |
+| `ls` | eza | Icônes ; couleurs de fichiers par vivid (`LS_COLORS`, Catppuccin Mocha) |
+| `man`, Alt+H | bat | Manuels colorés (`MANPAGER`) |
+| `cmd --help` | bat | Aide colorée (abréviation fish, alias global zsh) |
+| F1 | tealdeer | tldr de la commande en cours de saisie |
+| `del` / `trl` / `trr` / `tre` | trash-cli | Corbeille : supprimer / lister / restaurer / vider |
+| `bgrep` / `bdiff` / `batman` | bat-extras | Recherche, diff et manuels colorés |
+| `json fichier.json` | jless | Navigation repliable dans un JSON |
+| `rga motif` | ripgrep-all | Recherche aussi dans PDF, docx, archives |
+| `tokei` | tokei | Statistiques de code d'un projet |
+| `gum` | gum | Menus et invites pour scripts |
+| aperçus d'images / vidéos | chafa, ffmpegthumbnailer | Images hors kitty, miniatures vidéo |
 
 ## WireGuard avec NetworkManager
 

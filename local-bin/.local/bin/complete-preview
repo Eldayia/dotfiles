@@ -1,17 +1,29 @@
 #!/usr/bin/env bash
-# Aperçu des menus de complétion fzf (Tab dans fish, fzf-tab dans zsh).
+# Aperçu des menus fzf : Tab (fish), fzf-tab (zsh), Ctrl+T et Alt+C.
 #
 #   complete-preview [--path CHEMIN] CANDIDAT [MOTS PRÉCÉDENTS…]
 #
-#   dossier  → arborescence (eza)
-#   fichier  → contenu (bat)
-#   option   → passage de la page de manuel qui la documente
-#   commande → aide-mémoire tldr (sinon résumé du manuel)
-#   sous-commande (git checkout…) → tldr / manuel de « git-checkout »
+# Fichiers et dossiers (une ligne d'en-tête eza, puis) :
+#   dossier → arborescence          image → l'image (kitty) ou chafa
+#   PDF     → première page         vidéo → miniature + infos, audio → infos
+#   archive → contenu (ouch/bsdtar) JSON → jq, Markdown → glow
+#   binaire → hexyl                 texte → bat
+# Selon la commande :
+#   option             → passage du manuel qui la documente
+#   commande           → tldr (sinon résumé du manuel)
+#   sous-commande      → tldr / manuel de « cmd-sous-commande »
+#   git <ref>          → graphe des derniers commits
+#   kill/pkill <proc>  → détails du processus
+#   systemctl <unité>  → état du service
+#   pacman/yay <pkg>   → informations du paquet
+#   ssh/scp <hôte>     → configuration résolue (ssh -G, sans connexion)
+#   $VARIABLE          → sa valeur
 #
-# N'exécute jamais la commande complétée (pas de « --help ») : seulement man et tldr.
+# N'exécute jamais la commande complétée (pas de « --help ») : seulement des
+# outils de lecture.
 
 set -u
+exec </dev/null
 shopt -s extglob
 
 path=''
@@ -24,18 +36,167 @@ shift || true
 words=("$@")
 
 [[ -n $path ]] || path=$candidate
+# shellcheck disable=SC2088 # motif littéral « ~ », développé ici à la main
 case $path in
     '~') path=$HOME ;;
     '~/'*) path=$HOME/${path#'~/'} ;;
 esac
 
+# Un nom qui commence par « - » ne doit pas passer pour une option
+[[ $path == -* ]] && path=./$path
+
 width=${FZF_PREVIEW_COLUMNS:-80}
+height=${FZF_PREVIEW_LINES:-40}
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/complete-preview
+
+has() { command -v "$1" &>/dev/null; }
+
+dim() { printf '\e[2m%s\e[0m\n' "$*"; }
+
+rule() {
+    local line
+    printf -v line '%*s' "$width" ''
+    printf '\e[38;2;69;71;90m%s\e[0m\n' "${line// /─}"
+}
+
+colorize() { # $1 = langage bat
+    if has bat; then
+        bat --language="$1" --style=plain --color=always --paging=never
+    else
+        cat
+    fi
+}
+
+# --- Images (protocole kitty dans kitty/ghostty, sinon chafa) ---------------------
+show_image() { # $1 = fichier, $2 = lignes déjà utilisées au-dessus
+    local lines=$((height - ${2:-0}))
+    ((lines < 3)) && lines=3
+    local size=${width}x${lines}
+    if [[ -n ${KITTY_WINDOW_ID-} || -n ${GHOSTTY_RESOURCES_DIR-} ]] && has kitten; then
+        kitten icat --clear --transfer-mode=memory --unicode-placeholder --stdin=no \
+            --place="${size}@0x0" "$1" 2>/dev/null | sed '$d' | sed $'$s/$/\e[m/'
+    elif has chafa; then
+        chafa --size="$size" "$1" 2>/dev/null
+    else
+        dim "(installer chafa pour voir l'image)"
+    fi
+}
+
+# Miniature mise en cache, invalidée quand le fichier change
+thumbnail_key() {
+    local stamp
+    stamp=$(stat -c '%s-%Y' "$1" 2>/dev/null)
+    printf '%s' "$(realpath -- "$1")-$stamp" | sha1sum | cut -c1-40
+}
+
+file_header() {
+    if has eza; then
+        eza -ld --icons=always --color=always --git --time-style=relative --no-user -- "$1" 2>/dev/null
+    else
+        ls -ld -- "$1"
+    fi
+    rule
+}
+
+preview_file() {
+    local file=$1 mime encoding key
+    mime=$(file --mime-type -b -L -- "$file" 2>/dev/null)
+    encoding=$(file --mime-encoding -b -L -- "$file" 2>/dev/null)
+
+    case $mime in
+        image/svg+xml) ;; # texte : affiché par bat plus bas
+        image/*)
+            file_header "$file"
+            has identify && dim "$(identify -format '%wx%h · %m' "${file}[0]" 2>/dev/null)"
+            show_image "$file" 4
+            return ;;
+        application/pdf)
+            file_header "$file"
+            has pdfinfo && dim "$(pdfinfo "$file" 2>/dev/null | awk -F': *' '/^(Title|Pages)/{printf "%s%s: %s", sep, $1, $2; sep=" · "}')"
+            if has pdftoppm; then
+                key=$cache/$(thumbnail_key "$file")
+                mkdir -p "$cache"
+                [[ -s $key.png ]] || pdftoppm -png -f 1 -l 1 -singlefile -scale-to 1024 "$file" "$key" 2>/dev/null
+                [[ -s $key.png ]] && show_image "$key.png" 4
+            fi
+            return ;;
+        video/*)
+            file_header "$file"
+            media_info "$file" Video
+            if has ffmpegthumbnailer; then
+                key=$cache/$(thumbnail_key "$file")
+                mkdir -p "$cache"
+                [[ -s $key.png ]] || ffmpegthumbnailer -i "$file" -o "$key.png" -s 768 -q 6 &>/dev/null
+                [[ -s $key.png ]] && show_image "$key.png" 8
+            fi
+            return ;;
+        audio/*)
+            file_header "$file"
+            media_info "$file" Audio
+            return ;;
+        application/@(zip|x-tar|gzip|x-bzip2|x-xz|zstd|x-7z-compressed|vnd.rar|x-rar|java-archive|x-lz4|x-lzma|x-compress|x-cpio|x-iso9660-image|vnd.debian.binary-package|x-rpm))
+            file_header "$file"
+            if has ouch && ouch list --tree --yes -- "$file" 2>/dev/null | head -n 300; then
+                :
+            else
+                bsdtar -tf "$file" 2>/dev/null | head -n 300
+            fi
+            return ;;
+    esac
+
+    file_header "$file"
+
+    if [[ $encoding == binary ]]; then
+        dim "$(file -b -L -- "$file" 2>/dev/null)"
+        if has hexyl; then
+            hexyl --length 1024 --border none -- "$file" 2>/dev/null
+        else
+            od -A x -t x1z -N 512 -- "$file"
+        fi
+        return
+    fi
+
+    case ${file,,} in
+        *.json | *.jsonc | *.geojson)
+            has jq && jq -C . "$file" 2>/dev/null | head -n 300 && return ;;
+        *.md | *.markdown)
+            has glow && glow --style=dark --width="$width" -- "$file" 2>/dev/null | head -n 300 && return ;;
+    esac
+
+    if has bat; then
+        bat --color=always --style=numbers --line-range=:300 --terminal-width="$width" -- "$file" 2>/dev/null
+    else
+        head -n 300 -- "$file"
+    fi
+}
+
+media_info() { # $1 = fichier, $2 = Video|Audio
+    has mediainfo || return 0
+    local general stream
+    general=$(mediainfo --Output='General;%Format% · %Duration/String3% · %FileSize/String%' "$1" 2>/dev/null)
+    if [[ $2 == Video ]]; then
+        stream=$(mediainfo --Output='Video;%Format% %Width%×%Height% · %FrameRate% i/s' "$1" 2>/dev/null)
+    else
+        stream=$(mediainfo --Output='Audio;%Format% · %Channel(s)% canaux · %SamplingRate/String% · %BitRate/String%' "$1" 2>/dev/null)
+    fi
+    [[ -n $general ]] && dim "$general"
+    [[ -n $stream ]] && dim "$stream"
+    local tags
+    tags=$(mediainfo --Output='General;%Performer% — %Title% (%Album%)' "$1" 2>/dev/null)
+    [[ -n ${tags//[ —()]/} ]] && dim "$tags"
+    echo
+}
 
 if [[ -d $path ]]; then
-    exec eza --tree --level=2 --all --color=always --icons=always -- "$path" 2>/dev/null
+    file_header "$path"
+    eza --tree --level=2 --all --color=always --icons=always --git-ignore -- "$path" 2>/dev/null | tail -n +2 | head -n 300
+    exit 0
 elif [[ -f $path ]]; then
-    exec bat --color=always --style=numbers --line-range=:200 -- "$path" 2>/dev/null
+    preview_file "$path"
+    exit 0
 fi
+
+# --- Aides : manuel et tldr ----------------------------------------------------------
 
 # Page de manuel la plus précise : « cmd-souscommande » puis « cmd »
 manpage() {
@@ -51,8 +212,18 @@ render_man() {
 }
 
 tldr_page() {
-    command -v tldr &>/dev/null || return 1
+    has tldr || return 1
     tldr --quiet --color always -- "$1" 2>/dev/null
+}
+
+command_preview() { # $1 = commande
+    local location
+    location=$(type -P "$1" 2>/dev/null)
+    [[ -n $location ]] && dim " $location" && rule
+    tldr_page "$1" && return
+    local page
+    page=$(manpage "$1") && render_man "$page" | sed -n '/^\(NAME\|NOM\)/,/^\(DESCRIPTION\)/p' | head -n 40 | colorize man && return
+    whatis -- "$1" 2>/dev/null
 }
 
 # Alias → vraie commande (table exportée par les shells : « nom=commande » par ligne)
@@ -65,7 +236,7 @@ resolve() {
 }
 
 # sudo/doas/env : l'aide utile est celle de la commande qui suit
-while ((${#words[@]} >= 2)) && [[ ${words[0]} == @(sudo|doas|env|command|builtin|exec|time) ]]; do
+while ((${#words[@]} >= 2)) && [[ ${words[0]} == @(sudo|doas|env|command|builtin|exec|time|nohup) ]]; do
     words=("${words[@]:1}")
 done
 
@@ -75,15 +246,29 @@ if ((${#words[@]} >= 2)) && [[ ${words[1]} != -* ]]; then
     sub=${words[1]}
 fi
 
-# --- Commande (premier mot) ----------------------------------------------------
-if [[ -z $cmd ]]; then
-    tldr_page "$candidate" && exit 0
-    page=$(manpage "$candidate") && render_man "$page" | sed -n '/^NAME/,/^[A-Z]/p;/^NOM/,/^[A-Z]/p' | head -20 && exit 0
-    whatis -- "$candidate" 2>/dev/null
+# --- Commande (premier mot, ou argument de man/tldr/which…) -------------------------
+if [[ -z $cmd ]] || { [[ $cmd == @(man|tldr|which|whereis|whatis|type|batman) ]] && [[ $candidate != -* ]]; }; then
+    command_preview "$candidate"
     exit 0
 fi
 
-# --- Option ----------------------------------------------------------------------
+# --- Variable -------------------------------------------------------------------------
+if [[ $candidate == '$'* ]]; then
+    name=${candidate#'$'}
+    name=${name%%[!A-Za-z0-9_]*}
+    if [[ -n $name && -n ${!name+set} ]]; then
+        if [[ $name == *PATH* || ${!name} == *:/* ]]; then
+            tr ':' '\n' <<<"${!name}"
+        else
+            printf '%s\n' "${!name}"
+        fi
+    else
+        dim '(variable non exportée : valeur invisible ici)'
+    fi
+    exit 0
+fi
+
+# --- Option -----------------------------------------------------------------------------
 if [[ $candidate == -* ]]; then
     option=${candidate%%=*}
     page=$(manpage ${sub:+"$cmd-$sub"} "$cmd") || exit 0
@@ -109,13 +294,50 @@ if [[ $candidate == -* ]]; then
             if (indent($0) <= base) exit
             print
             if (++n > 40) exit
-        }'
+        }' | colorize man
     exit 0
 fi
 
-# --- Sous-commande (git checkout, docker run, systemctl status…) ---------------
+# --- Selon la commande -------------------------------------------------------------------
+case $cmd in
+    git | lazygit | tig)
+        if git rev-parse --verify --quiet "$candidate^{commit}" &>/dev/null; then
+            git log --graph --color=always --date=relative \
+                --format='%C(yellow)%h%C(reset) %s %C(brightblack)· %an, %ad%C(auto)%d%C(reset)' \
+                -n 40 "$candidate" -- 2>/dev/null
+            exit 0
+        fi ;;
+    kill | pkill | killall | pgrep | renice | strace | gdb)
+        if [[ $candidate =~ ^[0-9]+$ ]]; then
+            ps -o pid,ppid,user,%cpu,%mem,etime,args -p "$candidate" 2>/dev/null
+        else
+            pgrep -a -- "$candidate" 2>/dev/null | head -n 40
+        fi
+        exit 0 ;;
+    systemctl | journalctl)
+        if ((${#words[@]} >= 2)); then
+            scope=()
+            [[ " ${words[*]} " == *' --user '* ]] && scope=(--user)
+            SYSTEMD_COLORS=1 systemctl "${scope[@]}" status --no-pager --lines=15 -- "$candidate" 2>/dev/null
+            exit 0
+        fi ;;
+    pacman | yay | paru | pamac)
+        if ((${#words[@]} >= 2)); then
+            { pacman -Qi -- "$candidate" 2>/dev/null || pacman -Si -- "$candidate" 2>/dev/null; } |
+                grep -E '^(Name|Nom|Version|Description|URL|Depends On|Dépend de|Installed Size|Taille installée|Install Date|Repository|Dépôt) ' | colorize ini
+            exit 0
+        fi ;;
+    ssh | scp | sftp | mosh | rsync | kitten | sshfs)
+        if [[ $candidate != */* ]]; then
+            ssh -G -- "${candidate#*@}" 2>/dev/null |
+                grep -E '^(hostname|user|port|identityfile|proxyjump|forwardagent) ' | colorize ini
+            exit 0
+        fi ;;
+esac
+
+# --- Sous-commande (git checkout, docker run, systemctl status…) ---------------------
 if ((${#words[@]} == 1)); then
     tldr_page "$cmd-$candidate" && exit 0
-    page=$(manpage "$cmd-$candidate") && render_man "$page" | head -40
+    page=$(manpage "$cmd-$candidate") && render_man "$page" | head -n 40 | colorize man
 fi
 exit 0

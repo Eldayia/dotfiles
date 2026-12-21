@@ -21,3 +21,7 @@ bind alt-u 'commandline -a " &| haste"; commandline -f execute' # Alt+U : envoie
 # Complétion (functions.d/completion.fish)
 bind tab __fzf_complete # Tab : menu fzf avec aperçu (Maj+Tab : menu natif)
 bind f1 __tldr_current # F1 : tldr de la commande en cours (Alt+H : manuel, Alt+W : résumé)
+
+# Atuin : Ctrl+R historique, Alt+F reprise des conversations IA
+# (Ctrl+T reste au sélecteur de fichiers de fzf, cf. bind_ai_resume dans atuin/config.toml)
+bind alt-f _atuin_ai_resume

@@ -1,0 +1,19 @@
+--height=70%
+--layout=reverse
+--border=rounded
+--info=inline-right
+--cycle
+--prompt='❯ '
+--pointer='▌'
+--marker='┃'
+--scrollbar='│'
+--separator='─'
+--ellipsis='…'
+--preview-window='right,55%,wrap,border-rounded,<70(down,45%,wrap,border-rounded)'
+--bind='ctrl-/:toggle-preview'
+--bind='shift-up:preview-up,shift-down:preview-down'
+--bind='ctrl-u:preview-half-page-up,ctrl-d:preview-half-page-down'
+--color='bg:-1,bg+:#313244,fg:#cdd6f4,fg+:#cdd6f4,hl:#f38ba8,hl+:#f38ba8'
+--color='info:#cba6f7,prompt:#cba6f7,pointer:#f5e0dc,marker:#b4befe,spinner:#f5e0dc'
+--color='header:#f38ba8,border:#6c7086,label:#cdd6f4,query:#cdd6f4'
+--color='selected-bg:#45475a,scrollbar:#585b70,separator:#45475a,preview-border:#6c7086,preview-label:#a6adc8'

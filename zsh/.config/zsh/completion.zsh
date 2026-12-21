@@ -79,46 +79,31 @@ zstyle ':fzf-tab:*' fzf-command fzf
 
 zstyle ':fzf-tab:*' switch-group '<' '>'
 
-zstyle ':fzf-tab:*' fzf-flags \
-    --height=70% \
-    --layout=reverse \
-    --border
+# Thème et raccourcis communs : ~/.config/fzf/fzfrc (FZF_DEFAULT_OPTS_FILE)
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
 
 
 # ------------------------------------------------------------
 # Groups
 # ------------------------------------------------------------
 
+# Catppuccin Mocha : yellow, blue, mauve, teal, green
 zstyle ':fzf-tab:*' group-colors \
-    $'\033[01;33m' \
-    $'\033[01;34m' \
-    $'\033[01;35m' \
-    $'\033[01;36m' \
-    $'\033[01;32m'
-
-
-# ------------------------------------------------------------
-# cd previews
-# ------------------------------------------------------------
-
-zstyle ':fzf-tab:complete:cd:*' fzf-preview \
-    'eza --tree --level=2 --all --color=always --icons=always "$realpath" 2>/dev/null'
+    $'\033[1;38;2;249;226;175m' \
+    $'\033[1;38;2;137;180;250m' \
+    $'\033[1;38;2;203;166;247m' \
+    $'\033[1;38;2;148;226;213m' \
+    $'\033[1;38;2;166;227;161m'
 
 
 # ------------------------------------------------------------
 # Generic previews (complete-preview, partagé avec fish)
 #
-# Option → passage du manuel, commande → tldr, fichier → bat,
-# dossier → eza. Voir ~/.local/bin/complete-preview.
+# Option → manuel, commande → tldr, fichier/image/PDF/archive…, branche git,
+# processus, service, paquet, hôte ssh. Voir ~/.local/bin/complete-preview.
 # ------------------------------------------------------------
 
 zstyle ':fzf-tab:complete:*:*' fzf-preview \
     'local -a extra
      [[ -n "$realpath" ]] && extra=(--path "$realpath")
      complete-preview "${extra[@]}" "$word" "${(@)words[1,-2]}"'
-
-zstyle ':fzf-tab:complete:*:*' fzf-flags \
-    --height=70% \
-    --layout=reverse \
-    --border \
-    --preview-window='right,55%,wrap,<70(down,45%,wrap)'

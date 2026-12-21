@@ -100,3 +100,9 @@ export COLORTERM=truecolor
 if (( $+commands[vivid] )); then
     export LS_COLORS="$(vivid generate catppuccin-mocha)"
 fi
+
+# Manuels colorés par bat (remplace le plugin colored-man-pages)
+if (( $+commands[bat] )); then
+    export MANPAGER="sh -c 'col -bx | bat --language=man --style=plain --paging=always'"
+    export MANROFFOPT='-c'
+fi

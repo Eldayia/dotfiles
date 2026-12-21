@@ -46,7 +46,12 @@ une commande, contenu d'un fichier, arborescence d'un dossier. Taper filtre auss
 dans les descriptions (`tar -<Tab>` puis `extract`). Maj+Tab garde le menu natif.
 F1 affiche l'aide-mémoire tldr de la commande en cours (Alt+H : manuel).
 Les couleurs de fichiers viennent de vivid (`LS_COLORS`, Catppuccin Mocha).
-Paquets : `tealdeer` (puis `tldr --update`) et `vivid`.
+L'aperçu s'adapte au contenu : images (protocole kitty, sinon chafa), première
+page des PDF, miniature et infos des vidéos, contenu des archives, JSON, Markdown,
+binaires (hexyl), branches git, processus, services systemd, paquets et hôtes ssh.
+Le thème et les raccourcis de fzf (Ctrl+/ : aperçu, Maj+↑↓ : défiler) sont communs
+aux deux shells : `~/.config/fzf/fzfrc` (paquet `fzf`). `man` et `cmd --help`
+sont colorés par bat. Outils : voir [packages/TUI.md](../packages/TUI.md).
 
 La complétion de `42ex` propose ses sous-commandes, options et exercices, ainsi
 que les niveaux, dépôts et identifiants lus dans son index local existant
@@ -68,8 +73,8 @@ chsh -s /usr/bin/fish
 ```
 
 Puis se déconnecter et se reconnecter. Retour à Zsh : `chsh -s /usr/bin/zsh`.
-Le script général `setup-user.sh` choisit toujours Zsh ; sélectionner Fish après
-son exécution pour restaurer cette préférence. Ghostty détecte le shell utilisé.
+Le script général `setup-user.sh` définit déjà Fish comme shell par défaut ; Zsh
+reste configuré. Ghostty détecte le shell utilisé.
 
 Validation :
 

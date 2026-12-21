@@ -27,3 +27,9 @@ set -g fish_pager_color_selected_background --background=313244
 if command -q vivid
     set -gx LS_COLORS (vivid generate catppuccin-mocha)
 end
+
+# Manuels colorés par bat (Alt+H, man…)
+if command -q bat
+    set -gx MANPAGER "sh -c 'col -bx | bat --language=man --style=plain --paging=always'"
+    set -gx MANROFFOPT -c
+end

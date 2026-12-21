@@ -1,9 +1,10 @@
 if command -q fzf
-    set -gx FZF_DEFAULT_OPTS '--height=70% --layout=reverse --border --info=inline --cycle'
+    # Thème et options communes : ~/.config/fzf/fzfrc (paquet stow « fzf »)
+    set -gx FZF_DEFAULT_OPTS_FILE $HOME/.config/fzf/fzfrc
     set -gx FZF_CTRL_T_COMMAND 'fd --type f --type l --hidden --follow --exclude .git'
     set -gx FZF_ALT_C_COMMAND 'fd --type d --hidden --follow --exclude .git'
-    set -gx FZF_CTRL_T_OPTS "--preview 'bat --color=always --style=numbers --line-range=:300 {} 2>/dev/null'"
-    set -gx FZF_ALT_C_OPTS "--preview 'eza --tree --level=2 --color=always --icons=always {} 2>/dev/null'"
+    set -gx FZF_CTRL_T_OPTS "--preview 'complete-preview {}' --border-label=' fichiers '"
+    set -gx FZF_ALT_C_OPTS "--preview 'complete-preview {}' --border-label=' dossiers '"
     fzf --fish | source
 end
 

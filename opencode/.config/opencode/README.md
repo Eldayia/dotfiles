@@ -93,6 +93,12 @@ bash scripts/check-models.sh
 
 `check-models.sh` interroge le catalogue Go, tes deux Ollama et `opencode models`. Il affiche `[ KO ]` avec des suggestions quand un ID n'existe pas. Corrige et relance jusqu'a zero KO.
 
+`scripts/list-models.sh` liste au contraire tout ce que proposent tes fournisseurs (`opencode models`, API Go/Z.AI/Kimi, Ollama). Options : `--plain`, `--api-only`, `--save FICHIER`, `--check DIR`.
+
+### MCP Obsidian
+
+`opencode.jsonc` declare le serveur `obsidian` (plugin Local REST API d'Obsidian), limite au dossier `ft_journey`. Exporte la cle du plugin dans `OBSIDIAN_API_KEY` avant de lancer OpenCode, puis verifie avec `opencode mcp list`.
+
 ### Ollama (uncensored uniquement)
 
 Dans `opencode.jsonc`, remplace `desktop` et `laptop` par les noms MagicDNS de tes machines (`tailscale status`). Les cles `qwen36-abl` / `qwen38-abl` sont des alias. Le vrai tag est dans `modelID` : adapte-le a ce que montre `ollama list`.

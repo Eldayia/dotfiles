@@ -11,6 +11,24 @@
   "update": "notify",
   "snapshots": true,
 
+  // Vault Obsidian (plugin Local REST API) : lecture/écriture limitées à ft_journey.
+  // Clé dans la variable d'environnement OBSIDIAN_API_KEY, jamais dans ce fichier.
+  "mcp": {
+    "obsidian": {
+      "type": "local",
+      "command": ["npx", "-y", "obsidian-mcp-server@latest"],
+      "environment": {
+        "MCP_TRANSPORT_TYPE": "stdio",
+        "OBSIDIAN_API_KEY": "{env:OBSIDIAN_API_KEY}",
+        "OBSIDIAN_BASE_URL": "https://127.0.0.1:27124",
+        "OBSIDIAN_VERIFY_SSL": "false",
+        "OBSIDIAN_READ_PATHS": "ft_journey",
+        "OBSIDIAN_WRITE_PATHS": "ft_journey",
+        "OBSIDIAN_DENY_PATHS": "ft_journey/_templates"
+      }
+    }
+  },
+
   "watcher": {
     "ignore": [
       "**/.git/**",

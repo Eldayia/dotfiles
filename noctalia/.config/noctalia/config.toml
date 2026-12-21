@@ -1,19 +1,25 @@
 [accessibility]
 ui_scale = 1.20
 
+# Barre collée en haut, en verre dépoli (flou du compositeur) ; coins concaves en bas.
 [bar.default]
+background_opacity = 0.5
+border_width = 0.0
 center = [ "workspaces", "spacer_1", "active_window" ]
+compositor_blur = true
 concave_edge_corners = true
 end = [ "media", "spacer_1", "tray", "notifications", "network", "volume", "session" ]
 margin_edge = 0
 margin_ends = 0
-radius_bottom_left = 12
-radius_bottom_right = 12
+radius = 14
+radius_bottom_left = 14
+radius_bottom_right = 14
 radius_top_left = 0
 radius_top_right = 0
 scale = 1.10
+shadow = true
 start = [ "launcher", "clock", "spacer_1", "group:g1" ]
-thickness = 35
+thickness = 38
 
     [[bar.default.capsule_group]]
     border = ""
@@ -78,12 +84,34 @@ settings_show_advanced = true
     shortcut = "5"
     variant = "destructive"
 
+[backdrop]
+blur_intensity = 0.6
+enabled = true
+tint_intensity = 0.35
+
+[notification]
+background_opacity = 0.82
+border_color = "primary"
+
+[osd]
+background_opacity = 0.82
+border_color = "primary"
+
+[lockscreen]
+blurred_desktop = true
+
+[wallpaper]
+transition_duration = 1200.0
+transition_on_startup = true
+
 [system.monitor]
 gpu_poll_seconds = 2
 
+# Palette « Jinx Mocha » : Catppuccin Mocha, accents néon (palettes/Jinx Mocha.json).
 [theme]
+custom_palette = "Jinx Mocha"
 mode = "dark"
-source = "wallpaper"
+source = "custom"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
@@ -97,9 +125,16 @@ wallpaper_scheme = "m3-tonal-spot"
     output_path = "$XDG_CONFIG_HOME/kitty/themes/noctalia.conf"
     post_hook = "pkill -USR1 -x kitty || true"
 
+    # Palette lue par ~/.config/hypr/config/colors.lua (bordures, halo, aurora).
+    # Hors dépôt : ~/.config/hypr est un lien vers le paquet hyprland.
+    [theme.templates.user.hyprland]
+    input_path = "templates/hyprland-palette.lua"
+    output_path = "$XDG_CACHE_HOME/noctalia/hyprland-palette.lua"
+    post_hook = "hyprctl reload >/dev/null || true"
+
 [widget.clock]
 color = "secondary"
-format = "{:%H:%M %A %m/%d/%y}"
+format = "{:%H:%M  ·  %a %d %b}"
 
 [widget.launcher]
 color = "secondary"

@@ -8,8 +8,12 @@ hl.config({
     },
     misc = {
         col = {
-            splash = CACHYLGREEN,
+            splash = color("primary"),
         },
+        -- Fond derrière le fond d'écran (visible au démarrage) : pas de logo Hyprland.
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        background_color = color("11111b"),
         middle_click_paste = false,
         enable_swallow = true,
         swallow_regex = "(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)",

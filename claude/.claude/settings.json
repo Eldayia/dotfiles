@@ -61,5 +61,33 @@
     }
   },
   "tui": "fullscreen",
-  "theme": "dark"
+  "theme": "custom:catppuccin-mocha",
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh",
+    "refreshInterval": 60
+  },
+  "spinnerVerbs": {
+    "mode": "replace",
+    "verbs": [
+      "Mijote",
+      "Réfléchit",
+      "Compile ses idées",
+      "Interroge la moulinette",
+      "Libère la mémoire",
+      "Suit un pointeur",
+      "Démêle les fils",
+      "Affûte la solution",
+      "Relit la doc",
+      "Chasse le segfault",
+      "Range ses octets",
+      "Consulte le man",
+      "Fait infuser",
+      "Négocie avec le noyau",
+      "Peaufine",
+      "Cherche la petite bête",
+      "Assemble les pièces",
+      "Aligne les bits"
+    ]
+  }
 }

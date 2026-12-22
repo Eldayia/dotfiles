@@ -4,6 +4,7 @@
       "Read(~/.claude/infra.md)"
     ]
   },
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -58,6 +59,11 @@
         "source": "github",
         "repo": "obsidianmd/obsidian-skills"
       }
+    }
+  },
+  "modelSettings": {
+    "claude-opus-5-6": {
+      "effortLevel": "xhigh"
     }
   },
   "tui": "fullscreen",

@@ -14,10 +14,6 @@ if status is-interactive
         source $__fish_config_dir/$config_file.fish
     end
 end
-
-if status is-interactive
-    atuin init fish | source
-end
 test -f ~/.config/coach/coach-shell.fish; and source ~/.config/coach/coach-shell.fish
 
 

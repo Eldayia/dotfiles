@@ -238,6 +238,5 @@ fi
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ -z "$ZSH_THEME" || ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-eval "$(atuin init zsh)"
 [[ -f ~/.config/coach-shell.zsh ]] && source ~/.config/coach-shell.zsh
 

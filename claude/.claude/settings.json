@@ -1,4 +1,9 @@
 {
+  "permissions": {
+    "allow": [
+      "Read(~/.claude/infra.md)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -37,7 +42,15 @@
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
-    "obsidian@obsidian-skills": true
+    "obsidian@obsidian-skills": true,
+    "clangd-lsp@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "mcp-server-dev@claude-plugins-official": true,
+    "session-report@claude-plugins-official": true,
+    "lua-lsp@claude-plugins-official": true,
+    "claude-security@claude-plugins-official": false,
+    "microsoft-docs@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "obsidian-skills": {

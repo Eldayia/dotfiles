@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Ingénieur test. À utiliser pour écrire des tests (unitaires, intégration) pour du code nouveau ou modifié, lancer la suite de tests et rapporter précisément les échecs.
+description: Ingénieur test. À utiliser pour écrire des tests (unitaires, intégration) pour du code nouveau ou modifié, lancer la suite de tests et rapporter précisément les échecs. Projet 42 - 42-moulinette ; interface web - e2e-tester.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 effort: medium

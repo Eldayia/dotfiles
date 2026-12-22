@@ -24,6 +24,8 @@ ccache
 chafa
 chatgpt-bin
 chess-tui
+chromium
+clang
 cliphist
 cmake
 code

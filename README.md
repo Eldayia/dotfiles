@@ -38,7 +38,7 @@ Modifier le fichier depuis `~/.config` ou depuis le dépôt revient donc à modi
 | **Bureau** | Niri-Spicy, effets de flou, DankMaterialShell, écran de connexion greetd/DMS |
 | **Terminal** | Ghostty, Kitty (secours), Zsh, [Fish](fish/README.md), Oh My Zsh, Starship, complétions, raccourcis et [outils CLI](packages/TUI.md) |
 | **Apparence** | Catppuccin, GTK, Qt, Kvantum, Cava et Fastfetch |
-| **Développement** | Git, GitHub CLI, Neovim, [Zed et VSCodium](packages/EDITORS.md), CLion, Lazygit, GitFourchette, Lazydocker, Claude Code (agents et commandes) et OpenCode |
+| **Développement** | Git, GitHub CLI, Neovim, [Zed et VSCodium](packages/EDITORS.md), CLion, Lazygit, GitFourchette, Lazydocker, Claude Code ([agents et commandes](claude/.claude/agents/README.md)) et OpenCode |
 | **Fichiers** | Nautilus et ses scripts, Yazi, TermSCP, Okular, Glow, aperçus et archives |
 | **Système** | Listes Pacman/AUR, scripts d’installation et de diagnostic, associations MIME, dossiers XDG, keyd, udev et Snapper |
 | **Scripts perso** | `local-bin` : outils 42 (`42ex`, `norm42`, `header42`, `publish-42`), sauvegardes Obsidian/Proton, `hdr-brightness`, aperçus fzf ; `coach` : client du coach 42 (secret dans `~/.config/coach.env`, jamais versionné) |

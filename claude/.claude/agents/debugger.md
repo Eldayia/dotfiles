@@ -1,6 +1,6 @@
 ---
 name: debugger
-description: Spécialiste du débogage. À utiliser dès qu'il y a un bug, un test qui échoue, un crash, une stack trace ou un comportement inattendu - trouve la cause racine et applique un correctif minimal.
+description: Spécialiste du débogage. À utiliser dès qu'il y a un bug, un test qui échoue, un crash, une stack trace, une fuite mémoire, une lenteur du code ou un comportement inattendu - trouve la cause racine et applique un correctif minimal.
 tools: Read, Edit, Write, Grep, Glob, Bash, LSP
 model: opus
 effort: high

@@ -1,10 +1,14 @@
 ---
 name: coder
-description: Développeur d'implémentation. À utiliser pour écrire ou modifier du code selon un brief ou une étape de plan précise - nouvelle fonctionnalité, correctif, refactor ciblé.
-tools: Read, Write, Edit, Grep, Glob, Bash, LSP, WebFetch
+description: Développeur généraliste. À utiliser pour implémenter un brief précis dans un langage sans spécialiste (Go, Lua, Java, PHP…) ou un changement transverse à plusieurs langages. Sinon, préférer dev-c, dev-python, dev-rust, dev-web ou dev-dotnet.
+tools: Read, Write, Edit, Grep, Glob, Bash, LSP, WebFetch, ToolSearch, mcp__context7__*
 model: sonnet
 effort: medium
 color: green
+mcpServers:
+  - context7:
+      type: http
+      url: https://mcp.context7.com/mcp
 ---
 
 Tu es un développeur senior qui implémente une tâche bornée.

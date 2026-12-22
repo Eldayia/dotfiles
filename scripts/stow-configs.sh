@@ -19,7 +19,7 @@ fi
 
 # Dossiers remplis par les applications (caches, extensions, état) : ils doivent
 # exister avant Stow, sinon le dossier entier deviendrait un lien vers le dépôt.
-mkdir -p "$HOME/.config/zed" "$HOME/.config/VSCodium/User" "$HOME/.config/systemd/user" "$HOME/.local/bin"
+mkdir -p "$HOME/.claude" "$HOME/.config/zed" "$HOME/.config/VSCodium/User" "$HOME/.config/systemd/user" "$HOME/.local/bin"
 
 # Paquets liés fichier par fichier : leurs dossiers reçoivent aussi des fichiers locaux.
 no_folding=(nautilus)

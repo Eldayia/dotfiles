@@ -51,3 +51,6 @@ __pycache__/
 
 # Secrets du coach 42 (jamais versionnés)
 coach.env
+
+# Inventaire privé des machines, lu par les agents Claude (~/.claude/infra.md)
+/claude/.claude/infra.md

@@ -122,3 +122,14 @@ window-rule {
         xray false
     }
 }
+
+// Hermes Desktop — Catppuccin Mocha
+window-rule {
+    match app-id=r#"^com\.nousresearch\.hermes$"#
+    opacity 0.93
+    draw-border-with-background false
+    background-effect {
+        blur true
+        xray false
+    }
+}

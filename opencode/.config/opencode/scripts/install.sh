@@ -58,7 +58,7 @@ for item in "${ITEMS[@]}"; do
   if [ "$MODE" = "link" ]; then
     run ln -s "$SRC/$item" "$DEST/$item"
   else
-    run cp -r "$SRC/$item" "$DEST/$item"
+    run cp -R "$SRC/$item" "$DEST/$item"
   fi
   echo "$MODE : $DEST/$item"
 done

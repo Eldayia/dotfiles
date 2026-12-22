@@ -40,6 +40,11 @@
       }
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh",
+    "refreshInterval": 60
+  },
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
@@ -60,18 +65,6 @@
         "repo": "obsidianmd/obsidian-skills"
       }
     }
-  },
-  "modelSettings": {
-    "claude-opus-5-6": {
-      "effortLevel": "xhigh"
-    }
-  },
-  "tui": "fullscreen",
-  "theme": "custom:catppuccin-mocha",
-  "statusLine": {
-    "type": "command",
-    "command": "~/.claude/statusline.sh",
-    "refreshInterval": 60
   },
   "spinnerVerbs": {
     "mode": "replace",
@@ -95,5 +88,12 @@
       "Assemble les pièces",
       "Aligne les bits"
     ]
-  }
+  },
+  "modelSettings": {
+    "claude-opus-5-6": {
+      "effortLevel": "high"
+    }
+  },
+  "tui": "fullscreen",
+  "theme": "custom:catppuccin-mocha"
 }
